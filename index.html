@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HEALORA – AI Wound Intelligence</title>
+
+<style>
+:root{--bg:#06141f;--bg2:#0b2233;--glass:rgba(255,255,255,.06);--gb:rgba(190,230,240,.16);--text:#eaf6fa;--muted:#8fb3c2;--teal:#14b8a6;--cyan:#22d3ee;--silver:#c9d6de;--danger:#f87171;--ok:#34d399;--shadow:0 20px 50px rgba(0,0,0,.35)}
+[data-theme="light"]{--bg:#eef6f9;--bg2:#dcecf2;--glass:rgba(255,255,255,.75);--gb:rgba(11,34,51,.12);--text:#0b2233;--muted:#4a6b7a;--teal:#0f9d8c;--cyan:#0891b2;--silver:#4a5d68;--danger:#dc2626;--ok:#059669;--shadow:0 20px 50px rgba(11,34,51,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 600px at 10% -10%,var(--bg2),var(--bg));color:var(--text);min-height:100vh;line-height:1.5;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 5%;background:var(--glass);border-bottom:1px solid var(--gb);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--cyan));display:grid;place-items:center;color:#031018;font-weight:800;box-shadow:0 0 18px rgba(34,211,238,.45)}
+.brand b{letter-spacing:.12em;display:block}.brand small{color:var(--muted);font-size:.66rem;letter-spacing:.18em}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--gb);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.tools select{width:auto;max-width:260px}
+.btn{background:linear-gradient(135deg,var(--teal),var(--cyan));color:#031018;border:0;border-radius:12px;padding:11px 20px;font-weight:700;cursor:pointer;font-size:.92rem}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--gb)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{padding:7px 12px;font-size:.82rem}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 5% 40px}
+.progress{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.dot{flex:1;min-width:24px;height:6px;border-radius:99px;background:var(--gb);cursor:pointer;border:0}
+.dot.on{background:linear-gradient(90deg,var(--teal),var(--cyan))}
+.dot.done{background:rgba(34,211,238,.4)}
+.slide{display:none;background:var(--glass);border:1px solid var(--gb);border-radius:20px;padding:26px;box-shadow:var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:rise .45s ease}
+.slide.show{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kicker{color:var(--cyan);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
+h2{font-size:1.6rem;margin:4px 0 6px}
+.lead{color:var(--muted);margin-bottom:18px}
+.row{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+label{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--muted)}
+.checks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.checks label{flex-direction:row;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--gb);padding:7px 12px;border-radius:999px;color:var(--text);cursor:pointer}
+.checks input{width:auto}
+.regions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.region{background:var(--bg);border:1px solid var(--gb);color:var(--text);border-radius:14px;padding:16px 10px;cursor:pointer;font-weight:600}
+.region.on{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(34,211,238,.35);color:var(--cyan)}
+.msg{margin:12px 0;padding:11px 14px;border-radius:12px;font-size:.9rem;display:none}
+.msg.show{display:block}
+.msg.err{background:rgba(248,113,113,.12);color:var(--danger);border:1px solid rgba(248,113,113,.4)}
+.msg.ok{background:rgba(52,211,153,.12);color:var(--ok);border:1px solid rgba(52,211,153,.4)}
+.msg.info{background:var(--bg);color:var(--muted);border:1px solid var(--gb)}
+.cam{position:relative;background:#000;border-radius:16px;overflow:hidden;aspect-ratio:4/3;max-width:640px;margin:0 auto}
+.cam video,.cam img,.cam canvas{width:100%;height:100%;object-fit:cover;display:block}
+.cam .idle{position:absolute;inset:0;display:grid;place-items:center;color:#8fb3c2;text-align:center;padding:20px}
+.cam .frame{position:absolute;inset:12%;border:2px dashed rgba(34,211,238,.7);border-radius:14px;pointer-events:none}
+.camctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.thumbs img{width:110px;height:82px;object-fit:cover;border-radius:10px;border:1px solid var(--gb)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0}
+.stat div{background:var(--bg);border:1px solid var(--gb);border-radius:14px;padding:14px}
+.stat b{display:block;font-size:1.5rem;color:var(--cyan)}
+.stat span{color:var(--muted);font-size:.8rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--gb)}
+th{color:var(--muted);font-weight:600}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px solid var(--gb)}
+.nav .right{display:flex;gap:10px}
+.report{background:#fff;color:#0b2233;border-radius:12px;padding:24px;margin-top:10px}
+.report h3{color:#0b7a8a}
+.report small{color:#4a6b7a}
+.hidden{display:none!important}
+#printArea{display:none}
+.rep-head{display:flex;justify-content:space-between;border-bottom:2px solid #0b2233;padding-bottom:8px;margin-bottom:12px}
+.rep-brand{font-size:1.2rem;letter-spacing:.12em;color:#0b2233}
+.rep-t{width:100%;border-collapse:collapse;font-size:.85rem;margin-bottom:10px}
+.rep-t th,.rep-t td{border:1px solid #9aa7ae;padding:5px;text-align:left;vertical-align:top;color:#000;background:#fff}
+.rep-sign{display:flex;justify-content:space-between;gap:20px;margin-top:28px;font-size:.9rem}
+.rep-disc{font-size:.78rem;margin-top:16px;border-top:1px solid #9aa7ae;padding-top:8px}
+@media print{body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block!important;position:static;color:#000;background:#fff;font-family:Arial,sans-serif;font-size:11pt}body.printing #printArea h2{font-size:15pt;color:#000}body.printing #printArea h3{font-size:12pt;color:#000;margin-top:12px}@page{margin:14mm;@bottom-right{content:"Page " counter(page) " of " counter(pages)}}}
+.chart{width:100%;max-width:600px;height:auto;display:block}
+.chart text{font-family:system-ui,sans-serif}
+.bodywrap{display:grid;justify-items:center;margin-bottom:12px}
+.bodymap{width:100%;max-width:240px;height:auto}
+.hit{fill:var(--gb);stroke:var(--muted);stroke-width:1;cursor:pointer}
+.hit:hover{fill-opacity:.8}
+.hit.on{fill:var(--cyan);fill-opacity:.6;stroke:var(--cyan)}
+.region.on{background:var(--bg)}
+#bodySel{margin-top:6px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.badge.overdue{background:rgba(248,113,113,.18);color:var(--danger)}
+.badge.today{background:rgba(251,191,36,.2);color:#b45309}
+.badge.tomorrow{background:rgba(34,211,238,.15);color:var(--cyan)}
+.badge.upcoming{background:var(--bg);color:var(--muted);border:1px solid var(--gb)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.panel{background:var(--glass);border:1px solid var(--gb);border-radius:20px;padding:22px;margin-bottom:16px;box-shadow:var(--shadow)}
+.panel h3{font-size:1.1rem;margin:16px 0 8px}
+#dashStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+#dashStats div{background:var(--bg);border:1px solid var(--gb);border-radius:14px;padding:12px}
+#dashStats b{display:block;font-size:1.3rem;color:var(--cyan)}
+#dashStats span{color:var(--muted);font-size:.78rem}
+@media print{header,.progress,.nav,.tools,.noprint{display:none!important}body{background:#fff}.slide{display:block!important;box-shadow:none;border:0;background:#fff;color:#000}.wrap{padding:0}}
+
+/* V7 professional workspace */
+#alertPanel,#v6WeeklyReminderBtn{display:none!important}
+:root{--side-width:250px}
+.menu-toggle{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;border:1px solid var(--gb);background:var(--glass);color:var(--text);font-size:1.35rem;cursor:pointer}
+.header-search{display:flex;align-items:center;gap:6px;flex:1;max-width:480px}
+.header-search input{min-width:120px}
+.voice-btn{height:42px;min-width:42px;border-radius:12px;border:1px solid var(--gb);background:var(--glass);color:var(--text);cursor:pointer}
+.app-sidebar{transition:transform .22s ease,width .22s ease}
+body.sidebar-collapsed{--side-width:0px}
+body.sidebar-collapsed .app-sidebar{transform:translateX(-105%)}
+body.sidebar-open .app-sidebar{transform:translateX(0)}
+.app-sidebar .side-link{font-size:.91rem}
+.settings-panel{display:none}
+.settings-panel.show{display:block}
+.form-section-title{font-size:1rem;color:var(--text);margin:18px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--gb)}
+.severity-wrap{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:18px;background:var(--bg);border:1px solid var(--gb);padding:15px;border-radius:16px;margin:14px 0}
+.severity-donut{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--teal) 0 65%,var(--gb) 65% 100%);position:relative}
+.severity-donut:after{content:"";position:absolute;width:88px;height:88px;border-radius:50%;background:var(--bg)}
+.severity-donut b{position:relative;z-index:1;font-size:.9rem;text-align:center}
+@media(max-width:760px){
+ :root{--side-width:250px}
+ body{padding-left:0;padding-bottom:12px}
+ .app-sidebar{top:0;left:0;bottom:0;right:auto;width:250px;height:100dvh;padding:18px 14px;flex-direction:column;justify-content:flex-start;gap:8px;border-right:1px solid var(--gb);border-top:0;overflow-y:auto;box-shadow:var(--shadow);transform:translateX(-105%)}
+ body.sidebar-open .app-sidebar{transform:translateX(0)}
+ .app-sidebar .side-brand,.app-sidebar .side-note{display:block}
+ .side-link{font-size:.9rem;text-align:left;padding:12px;flex:none;white-space:normal}
+ header{padding:10px 4%;gap:8px}
+ .brand small{display:none}
+ .header-search{order:3;flex-basis:100%;max-width:none}
+ .header-search input{flex:1}
+ .severity-wrap{grid-template-columns:1fr;justify-items:center;text-align:center}
+}
+/* V6 navigation and weekly photo comparison */
+:root{--side-width:232px}
+.app-sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--side-width);z-index:50;padding:22px 14px;background:var(--bg2);border-right:1px solid var(--gb);display:flex;flex-direction:column;gap:9px;overflow-y:auto}
+.app-sidebar .side-brand{font-weight:800;letter-spacing:.12em;padding:7px 10px 18px;color:var(--text)}
+.app-sidebar .side-brand small{display:block;color:var(--muted);font-size:.68rem;letter-spacing:.04em;font-weight:500}
+.side-link{width:100%;text-align:left;border:1px solid transparent;background:transparent;color:var(--text);padding:11px 12px;border-radius:11px;font:inherit;cursor:pointer}
+.side-link:hover,.side-link.active{background:var(--glass);border-color:var(--gb);color:var(--cyan)}
+.side-note{margin-top:auto;color:var(--muted);font-size:.72rem;padding:10px}
+body{padding-left:var(--side-width)}
+header{padding-left:3%;padding-right:3%}
+.v6-dashboard{display:none;margin:0 0 16px}
+.v6-dashboard.show{display:block}
+.v6-dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}
+.v6-dash-card{background:var(--bg);border:1px solid var(--gb);border-radius:14px;padding:15px}
+.v6-dash-card b{display:block;font-size:1.5rem;color:var(--cyan)}
+.v6-dash-card span{font-size:.82rem;color:var(--muted)}
+.v6-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.v6-photo{min-height:170px;background:var(--bg);border:1px solid var(--gb);border-radius:12px;padding:10px}
+.v6-photo img{width:100%;height:230px;object-fit:contain;background:#000;border-radius:8px}
+.v6-photo small{display:block;color:var(--muted);margin:5px 0}
+.v6-section{margin-top:18px;padding-top:15px;border-top:1px solid var(--gb)}
+.v6-inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.v6-inline select{max-width:260px}
+@media(max-width:760px){
+ :root{--side-width:250px}
+ body{padding-left:0;padding-bottom:12px}
+ .app-sidebar{top:0;left:0;right:auto;bottom:0;width:250px;height:100dvh;padding:18px 14px;flex-direction:column;justify-content:flex-start;gap:8px;border-right:1px solid var(--gb);border-top:0;overflow-y:auto;box-shadow:var(--shadow);transform:translateX(-105%)}
+ body.sidebar-open .app-sidebar{transform:translateX(0)}
+ .app-sidebar .side-brand,.app-sidebar .side-note{display:block}
+ .side-link{font-size:.9rem;text-align:left;padding:12px;flex:none;white-space:normal}
+ header{padding:10px 4%}
+ .v6-compare{grid-template-columns:1fr}
+ .v6-photo img{height:190px}
+}
+@media(min-width:761px){header{padding-left:3%;}.wrap{max-width:1200px}}
+
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#eef6f9">
+</head>
+<body>
+<header>
+  <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+  <div class="brand"><span class="logo">H</span><span><b>HEALORA</b><small>WOUND CARE WORKSPACE · Monitor. Analyze. Track.</small></span></div>
+  <div class="header-search"><input id="patientSearch" type="search" placeholder="Search patient name or ID" aria-label="Search patients"><button class="voice-btn" id="voiceSearch" type="button" title="Voice search" aria-label="Voice search">🎙</button></div>
+  <div class="tools">
+    <select id="patientSelect" aria-label="Choose patient"></select>
+    <button class="btn ghost small" id="langBtn" type="button">தமிழ்</button>
+    <button class="btn ghost small" id="themeBtn" type="button" data-i18n="theme">Theme</button>
+    <button class="btn ghost small" id="backupToggle" type="button" data-i18n="backup">Backup</button>
+  </div>
+</header>
+
+
+<nav class="app-sidebar noprint" id="appSidebar" aria-label="Main navigation">
+  <div class="side-brand">HEALORA<small>Wound care workspace</small></div>
+  <button class="side-link active" type="button" data-v6-nav="dashboard">⌂ Dashboard</button>
+  <button class="side-link" type="button" data-v6-nav="new">＋ New patient / assessment</button>
+  <button class="side-link" type="button" data-v6-nav="patients">▤ Patient records</button>
+  <button class="side-link" type="button" data-v6-nav="compare">◫ Wound photo comparison</button>
+  <button class="side-link" type="button" data-v6-nav="settings">⚙ Settings</button>
+  <button class="side-link" type="button" id="staffLogin">⇥ Staff login</button>
+  <button class="side-link" type="button" id="staffLogout">⇤ Logout</button>
+  <div class="side-note" id="staffSessionLabel">Staff session: Local demo mode<br>Clinical decision support only.</div>
+</nav>
+
+<div class="wrap">
+  
+<section class="panel v6-dashboard show noprint" id="v6Dashboard">
+  <div class="kicker">Clinic overview</div>
+  <h2>Dashboard</h2>
+  <p class="lead">Your patient workspace. Open a patient record or start a guided wound assessment.</p>
+  <div class="v6-dash-grid" id="v6DashStats"></div>
+  <div class="v6-inline">
+    <button class="btn" type="button" id="v6NewBtn">＋ New wound assessment</button>
+    <button class="btn ghost" type="button" id="v6PatientBtn">View patient records</button>
+  </div>
+  <div class="v6-section">
+    <h3>Weekly wound photo comparison</h3>
+    <p class="lead">Choose a patient and compare two saved assessment photos. Use consistent lighting, distance and angle for meaningful review.</p>
+    <div class="v6-inline">
+      <label>Patient<select id="v6ComparePatient"></select></label>
+      <label>Earlier assessment<select id="v6CompareA"></select></label>
+      <label>Later assessment<select id="v6CompareB"></select></label>
+      <button class="btn ghost" id="v6CompareBtn" type="button">Compare photos</button>
+    </div>
+    <div id="v6CompareResult"></div>
+  </div>
+  <div class="v6-section">
+    <h3>Recent patients</h3>
+    <div id="v6RecentPatients"></div>
+  </div>
+</section>
+<section class="panel settings-panel noprint" id="settingsPanel">
+  <div class="kicker">Preferences</div><h2>Settings</h2><p class="lead">Manage the app display and local workspace preferences.</p>
+  <div class="row">
+    <label>Clinic / organisation name<input id="clinicNameSetting" maxlength="100" placeholder="Clinic name"></label>
+    <label>Staff display name<input id="staffNameSetting" maxlength="80" placeholder="Staff name"></label>
+    <label>Default language<select id="defaultLangSetting"><option value="en">English</option><option value="ta">தமிழ்</option></select></label>
+    <label>Appearance<select id="appearanceSetting"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+  </div>
+  <div class="nav"><span class="muted">Changes are stored in this browser on this device.</span><button class="btn" id="saveSettings" type="button">Save settings</button></div>
+  <div class="msg" id="settingsMsg"></div>
+  <p class="lead" style="margin-top:14px">Privacy note: this ZIP version stores patient records in this browser's local storage. Staff login is a local display/session convenience, not secure account authentication. Do not use real patient-identifiable data in a public demo until secure server-side authentication, access control, encrypted storage and backups are implemented.</p>
+</section>
+<section class="panel settings-panel noprint" id="patientsPanel">
+  <div class="kicker">Patient directory</div><h2>Patient records</h2><p class="lead">Search and open a patient's saved history and wound assessments.</p>
+  <div class="tablewrap" style="overflow-x:auto" id="allPatientsTable"></div>
+</section>
+
+  <div class="msg info show noprint" id="pidBanner">Start a new registration, or choose an existing patient above.</div>
+  <section class="panel noprint" id="alertPanel">
+    <div class="kicker" data-i18n="followAlerts">Follow-up &amp; alerts</div>
+    <h2 data-i18n="dashboard">Dashboard</h2>
+    <div id="dashStats"></div>
+    <div class="tools" style="margin:10px 0;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost small" id="notifBtn" type="button">Enable notifications</button>
+      <button class="btn ghost small" id="soundTest" type="button" data-i18n="testSound">Test sound</button>
+      <button class="btn ghost small" id="logToggle" type="button">Notification history</button>
+      <button class="btn ghost small" id="auditToggle" type="button" data-i18n="auditHistory">Audit history</button>
+    </div>
+    <div class="msg" id="alertMsg"></div>
+    <h3 data-i18n="dueList">Due and overdue follow-ups</h3>
+    <div id="alertList"></div>
+    <h3 data-i18n="selectedPatient">Selected patient: status and follow-up</h3>
+    <div id="followForm"></div>
+    <div id="editBox" class="hidden" style="margin-top:14px">
+      <h3 data-i18n="editPatient">Edit patient details</h3>
+      <div class="row">
+        <label>Full name *<input id="e_name" maxlength="120"></label>
+        <label>Age *<input id="e_age" type="number" min="0" max="120"></label>
+        <label>Gender<select id="e_gender"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></label>
+        <label>Phone number *<input id="e_phone" type="tel" maxlength="20"></label>
+        <label>Address<input id="e_address" maxlength="200"></label>
+        <label>Emergency contact<input id="e_emergency" maxlength="120"></label>
+        <label>Current medications<input id="e_meds" maxlength="300"></label>
+        <label>Allergies<input id="e_allergy" maxlength="300"></label>
+        <label>Clinical notes<textarea id="e_notes" maxlength="1000"></textarea></label>
+      </div>
+      <div class="nav" style="margin-top:12px"><button class="btn danger" id="editDelete" type="button" data-i18n="deletePatient">Delete patient</button><span style="display:flex;gap:8px"><button class="btn ghost" id="editCancel" type="button" data-i18n="cancel">Cancel</button><button class="btn" id="editSave" type="button" data-i18n="saveChanges">Save changes</button></span></div>
+      <div class="msg" id="editMsg"></div>
+    </div>
+    <h3 data-i18n="reminders">Reminders</h3>
+    <div class="row">
+      <label>Type<select id="rem_type"><option>Follow-up appointment</option><option>Dressing change</option><option>Medication</option><option>Wound reassessment</option><option>Custom</option></select></label>
+      <label>Title<input id="rem_title" maxlength="120" placeholder="e.g. Change dressing"></label>
+      <label>Date and time<input id="rem_when" type="datetime-local"></label>
+      <label>Repeat<select id="rem_rec"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="every">Every N days</option></select></label>
+      <label>N days<input id="rem_every" type="number" min="1" max="365" value="2"></label>
+    </div>
+    <div class="nav" style="margin-top:10px"><span class="muted" style="font-size:.85rem">Reminders alert while the app is open. Times are shown in this device's time zone.</span><button class="btn" id="remAdd" type="button" data-i18n="addReminder">Add reminder</button></div>
+    <div class="msg" id="rem_msg"></div>
+    <div style="display:flex;gap:8px;align-items:center;margin:12px 0"><label style="flex-direction:row;align-items:center;gap:6px">Show <select id="remFilter" style="width:auto"><option value="all">All</option><option value="today">Due today</option><option value="upcoming">Upcoming</option><option value="overdue">Overdue</option><option value="missed">Missed</option><option value="completed">Completed</option></select></label></div>
+    <div id="remList"></div>
+    <div id="logBox" class="hidden" style="margin-top:12px"></div>
+    <div id="auditBox" class="hidden" style="margin-top:12px"></div>
+    <h3 data-i18n="archive">Archived patients</h3>
+    <div id="archiveBox"></div>
+    <p class="muted" style="font-size:.8rem;margin-top:12px">Reminders run while HEALORA is open. Browsers and phones can block sounds and notifications when the app is closed or in the background.</p>
+  </section>
+  <div class="progress" id="progress"></div>
+
+  <!-- Slide 1 -->
+  <div class="slide" data-i="0">
+    <div class="kicker">Slide 1 · Registration</div>
+    <h2 id="s0Title">Patient registration</h2>
+    <p class="lead">Fields marked * are required. The record is saved before you move to the next slide.</p>
+    <div id="s0Form">
+      <div class="row">
+        <label>Full name *<input id="r_name" maxlength="120"></label>
+        <label>Age *<input id="r_age" type="number" min="0" max="120"></label>
+        <label>Gender<select id="r_gender"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></label>
+        <label>Phone number *<input id="r_phone" type="tel" maxlength="20"></label>
+        <label>Address / locality<input id="r_address" maxlength="250" placeholder="Door / street / area / city"></label>
+        <label>Emergency contact name & phone<input id="r_emergency" maxlength="120"></label>
+        <label>Patient came from<select id="r_source"><option value="">Select source</option><option>Walk-in</option><option>OPD</option><option>Emergency</option><option>Referred by doctor</option><option>Referred by hospital</option><option>Follow-up visit</option></select></label>
+        <label>Referred by / referral details<input id="r_referral" maxlength="160"></label>
+        <label>Occupation<input id="r_occupation" maxlength="100"></label>
+        <label>Blood group<select id="r_blood"><option value="">Not known</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
+        <label>Registration date<input id="r_regdate" type="date"></label>
+      </div>
+      <div class="nav"><span class="muted">Patient ID is generated automatically.</span><button class="btn" id="saveReg" type="button">Save &amp; continue</button></div>
+    </div>
+    <div id="s0Success" class="hidden" style="text-align:center;padding:20px 0">
+      <div class="kicker">Registration success</div>
+      <h2>Welcome to HEALORA</h2>
+      <p class="lead">Your patient record is ready.</p>
+      <div style="font-size:2.4rem;font-weight:800;color:var(--cyan);letter-spacing:.1em" id="s0Pid">HL-0001</div>
+    </div>
+    <div class="msg" id="s0Msg"></div>
+  </div>
+
+  <!-- Slide 2 -->
+  <div class="slide" data-i="1">
+    <div class="kicker">Slide 2</div><h2>Patient profile</h2>
+    <div id="s1Body"></div>
+  </div>
+
+  <!-- Slide 3 -->
+  <div class="slide" data-i="2">
+    <div class="kicker">Slide 3</div><h2>Medical history</h2>
+    <p class="lead">Tell us the main problem first, then select any existing medical conditions. This helps organise the patient's history.</p>
+    <div class="row" style="margin-bottom:14px">
+      <label>Main problem / reason for visit *<input id="h_complaint" maxlength="240" placeholder="e.g. wound, pain, swelling, non-healing ulcer"></label>
+      <label>Symptoms noticed<input id="h_symptoms" maxlength="240" placeholder="e.g. redness, discharge, pain"></label>
+      <label>When did the problem start?<input id="h_onset" maxlength="100" placeholder="e.g. 10 days ago"></label>
+    </div>
+    <h3 class="form-section-title">Existing diseases / medical conditions</h3>
+    <div class="checks" id="condChecks">
+      <label><input type="checkbox" value="Diabetes"> Diabetes</label>
+      <label><input type="checkbox" value="Hypertension"> Hypertension</label>
+      <label><input type="checkbox" value="Cardiovascular disease"> Cardiovascular disease</label>
+      <label><input type="checkbox" value="Peripheral vascular disease"> Peripheral vascular disease</label>
+      <label><input type="checkbox" value="Kidney disease"> Kidney disease</label>
+      <label><input type="checkbox" value="Anaemia"> Anaemia</label>
+      <label><input type="checkbox" value="Neurological disorder"> Neurological disorder</label>
+    </div>
+    <div class="row">
+      <label>Other diseases<input id="h_other" maxlength="200"></label>
+      <label>Current medications<input id="h_meds" maxlength="250"></label>
+      <label>Allergies<input id="h_allergy" maxlength="250"></label>
+      <label>Previous surgeries<input id="h_surg" maxlength="250"></label>
+    </div>
+    <label style="margin-top:14px">Medical notes<textarea id="h_notes" maxlength="1000"></textarea></label>
+    <div class="nav"><span></span><button class="btn" data-save="history" type="button">Save &amp; continue</button></div>
+    <div class="msg" data-msg="history"></div>
+  </div>
+
+  <!-- Slide 4 -->
+  <div class="slide" data-i="3">
+    <div class="kicker">Slide 4</div><h2>Wound location</h2>
+    <p class="lead">Choose the body region where the wound is.</p>
+    <div class="tools" style="margin-bottom:10px;display:flex;gap:8px"><button class="btn ghost small" id="bmFront" type="button" data-i18n="front">Front</button><button class="btn ghost small" id="bmBack" type="button" data-i18n="back">Back</button></div>
+      <div class="bodywrap"><div id="bodyMap"></div><p class="lead" id="bodySel"></p>
+        <label style="max-width:260px">Side<select id="w_side"><option value="">Not applicable</option><option>Left</option><option>Right</option><option>Both</option></select></label></div>
+      <div class="regions" id="regions"></div>
+    <div class="row">
+      <label>Wound type<input id="w_type" maxlength="100" placeholder="e.g. pressure, diabetic, surgical"></label>
+      <label>Wound duration<input id="w_duration" maxlength="100" placeholder="e.g. 3 weeks"></label>
+    </div>
+    <div class="nav"><span></span><button class="btn" data-save="location" type="button">Save &amp; continue</button></div>
+    <div class="msg" data-msg="location"></div>
+  </div>
+
+  <!-- Slide 5: camera -->
+  <div class="slide" data-i="4">
+    <div class="kicker">Slide 5</div><h2>Camera capture</h2>
+    <p class="lead">Use the live camera to photograph the wound, or upload images from the gallery. Photos are kept with the next assessment.</p>
+    <div class="cam" id="camBox">
+      <video id="video" autoplay playsinline muted></video>
+      <img id="still" class="hidden" alt="Captured wound photo">
+      <div class="idle" id="camIdle">Camera is off. Tap “Start camera” to begin.</div>
+      <div class="frame hidden" id="frame"></div>
+    </div>
+    <canvas id="canvas" class="hidden"></canvas>
+    <div class="camctl" id="liveCtl">
+      <button class="btn" id="camStart" type="button">Start camera</button>
+      <button class="btn ghost" id="camSwitch" type="button" disabled>Switch camera</button>
+      <select id="camDevice" disabled style="width:auto;max-width:220px"></select>
+      <button class="btn" id="camCapture" type="button" disabled>Capture photo</button>
+      <button class="btn ghost" id="camStop" type="button" disabled>Stop camera</button>
+      <label class="btn ghost small" style="cursor:pointer">Upload from gallery<input type="file" id="gallery" accept="image/*" multiple hidden></label>
+    </div>
+    <div class="camctl hidden" id="reviewCtl">
+      <button class="btn" id="keepPhoto" type="button">Keep photo</button>
+      <button class="btn ghost" id="retakePhoto" type="button">Retake</button>
+    </div>
+    <div class="msg" id="camMsg"></div>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="nav"><span></span><button class="btn" data-save="camera" type="button">Continue to measurements</button></div>
+  </div>
+
+  <!-- Slide 6 -->
+  <div class="slide" data-i="5">
+    <div class="kicker">Slide 6</div><h2>AI photo analysis</h2>
+    <p class="lead">AI reviews the wound appearance and may estimate visual depth appearance. Reliable length and width in centimetres need a visible known-size reference or a calibrated photo setup. Without that, use clinician-entered measurements below.</p>
+    <div class="msg info show">Actual depth in cm cannot be measured from a normal 2D photo. The AI's shallow / moderate / deep description is only a visual impression, not a measurement.</div>
+    <div class="camctl" style="justify-content:flex-start">
+      <button class="btn" id="analyzeBtn" type="button">Analyze photos</button>
+      <select id="refSel" style="width:auto;max-width:260px"><option value="none">No reference object in photo</option><option value="card">Credit card visible in photo</option></select>
+    </div>
+    <div id="aiResult" style="margin-top:14px"></div>
+    <div class="nav"><span></span><button class="btn" data-save="assessment" type="button">Save assessment</button></div>
+    <div class="msg" data-msg="assessment"></div>
+  </div>
+
+  <!-- Slide 7 -->
+  <div class="slide" data-i="6">
+    <div class="kicker">Slide 7</div><h2>AI assessment</h2>
+    <div class="msg info show">AI findings from slide 6 are saved with each assessment. Add your own clinical impression below. Nothing here is a confirmed diagnosis.</div>
+    <div class="row" style="margin-top:6px">
+      <label>Manual length (cm)<input id="m_len" type="number" min="0" step="0.1"></label>
+      <label>Manual width (cm)<input id="m_wid" type="number" min="0" step="0.1"></label>
+      <label>Depth (cm, clinician measured only)<input id="m_dep" type="number" min="0" step="0.1"></label>
+      <label>Manual area<output id="m_area">—</output></label>
+    </div>
+    <p class="lead" style="font-size:.85rem">Manual measurements replace the photo estimate for this assessment. The estimate is kept for reference. Depth is never estimated from a photo.</p>
+    <div class="row">
+      <label>Tissue type<select id="c_tissue"><option>Not assessed</option><option>Granulation</option><option>Slough</option><option>Necrotic-looking</option><option>Mixed</option></select></label>
+      <label>Wound edges<select id="c_edges"><option>Not assessed</option><option>Attached</option><option>Rolled</option><option>Undermined</option><option>Irregular</option></select></label>
+      <label>Surrounding skin<select id="c_skin"><option>Not assessed</option><option>Normal</option><option>Redness</option><option>Macerated</option><option>Indurated</option><option>Other</option></select></label>
+      <label>Exudate amount<select id="c_exAmt"><option>Not assessed</option><option>None</option><option>Low</option><option>Moderate</option><option>High</option></select></label>
+      <label>Exudate type<select id="c_exType"><option>Not assessed</option><option>Serous</option><option>Serosanguineous</option><option>Sanguineous</option><option>Purulent</option><option>Other</option></select></label>
+      <label>Odour<select id="c_odour"><option>Not assessed</option><option>None</option><option>Present</option></select></label>
+      <label>Pain score (0 to 10)<input id="c_pain" type="number" min="0" max="10"></label>
+    </div>
+    <p class="lead" style="font-size:.85rem">Signs seen by the clinician. Ticking these does not confirm an infection.</p>
+    <div class="checks">
+      <label><input type="checkbox" name="inf" value="Increasing pain"> Increasing pain</label>
+      <label><input type="checkbox" name="inf" value="Spreading redness"> Spreading redness</label>
+      <label><input type="checkbox" name="inf" value="Warmth"> Warmth</label>
+      <label><input type="checkbox" name="inf" value="Swelling"> Swelling</label>
+      <label><input type="checkbox" name="inf" value="Purulent discharge"> Purulent discharge</label>
+      <label><input type="checkbox" name="inf" value="Fever reported"> Fever reported</label>
+    </div>
+    <label>Clinical observations<textarea id="clin_obs" maxlength="1000"></textarea></label>
+    <label>Clinician's manual assessment<textarea id="ai_manual" maxlength="1000" placeholder="Tissue type, warning signs, your impression"></textarea></label>
+    <div class="nav"><span></span><button class="btn" data-save="ai" type="button">Save &amp; continue</button></div>
+    <div class="msg" data-msg="ai"></div>
+  </div>
+
+  <!-- Slide 8 -->
+  <div class="slide" data-i="7">
+    <div class="kicker">Slide 8</div><h2>Healing tracker</h2>
+    <div id="s7Body"></div>
+    <div id="healChart" style="margin-top:14px"></div>
+  </div>
+
+  <!-- Slide 9 -->
+  <div class="slide" data-i="8">
+    <div class="kicker">Slide 9</div><h2>Doctor review</h2>
+    <div class="msg info show">Doctor login and sharing are not part of this version. Notes entered here are saved to the patient record for a clinician to read.</div>
+    <label>Review status<select id="rev_status"><option>Pending review</option><option>Reviewed</option><option>Changes requested</option></select></label>
+    <p class="lead" style="font-size:.85rem">"Reviewed" is recorded only when doctor notes are entered.</p>
+    <label>Doctor notes and recommendations<textarea id="doc_notes" maxlength="1000"></textarea></label>
+    <div class="nav"><span></span><button class="btn" data-save="doctor" type="button">Save &amp; continue</button></div>
+    <div class="msg" data-msg="doctor"></div>
+  </div>
+
+  <!-- Slide 10 -->
+  <div class="slide" data-i="9">
+    <div class="kicker">Slide 10</div><h2>Printable report</h2>
+    <div id="s9Body"></div>
+    <p class="lead noprint" style="margin-top:14px">To save as PDF, use your browser's Print option and choose “Save as PDF”.</p>
+    <div class="nav noprint"><span></span><button class="btn ghost" type="button" onclick="window.print()">Open print dialog</button>
+      <button class="btn" type="button" id="clinicalReport">Clinical report (this patient)</button></div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav noprint" id="deckNav">
+    <button class="btn ghost" id="prevBtn" type="button">Previous</button>
+    <div class="right">
+      <button class="btn ghost" id="skipBtn" type="button">Skip</button>
+      <button class="btn" id="nextBtn" type="button">Next</button>
+      <button class="btn danger" id="finishBtn" type="button">Finish</button>
+    </div>
+  </div>
+
+  <!-- Backup panel -->
+  <div class="slide noprint" id="backupPanel" style="margin-top:20px">
+    <div class="kicker">Backup</div>
+    <p class="lead">Export saves every record: active and archived patients, assessments, reminders, audit history and notifications. The file contains confidential patient information. Import checks the file, asks for confirmation, and adds only records not already on this device.</p>
+    <div class="camctl" style="justify-content:flex-start">
+      <button class="btn" id="exportBtn" type="button">Create backup text</button>
+      <label class="btn ghost" style="cursor:pointer">Import backup<input type="file" id="importFile" accept="application/json" hidden></label>
+    </div>
+    <textarea id="backupOut" readonly class="hidden" style="margin-top:12px;min-height:140px;font-family:monospace;font-size:.78rem"></textarea>
+    <div class="msg" id="backupMsg"></div>
+  </div>
+</div>
+
+<script>
+const KEY = "healora.records.v1";
+const SLIDES = ["Registration","Patient profile","Medical history","Wound location","Camera capture","Wound measurements","AI assessment","Healing tracker","Doctor review","Printable report"];
+const REGIONS = ["Head","Chest","Abdomen","Back","Arms","Hands","Thighs","Legs","Feet"];
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+let db = load();
+let cur = null;          // current patient dbId
+let slide = 0;
+let draft = { region: "", photos: [], analysis: null };
+let stream = null, facing = "environment", deviceId = "", pendingShot = null;
+
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); return d && Array.isArray(d.patients) ? d : { patients: [] }; }
+  catch (e) { return { patients: [] }; }
+}
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+  catch (e) { return false; }
+}
+function patient() { return db.patients.find(p => p.dbId === cur) || null; }
+function esc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function area(l, w) { const a = parseFloat(l), b = parseFloat(w); return Number.isFinite(a) && Number.isFinite(b) ? a * b : null; }
+function fmt(iso) { return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); }
+function uid() { return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function nextId() {
+  let max = 0; db.patients.forEach(p => { const n = parseInt(String(p.id).slice(3), 10); if (n > max) max = n; });
+  return "HL-" + String(max + 1).padStart(4, "0");
+}
+function msg(el, text, type) { el.textContent = text; el.className = "msg show " + type; }
+function clearMsg(el) { el.textContent = ""; el.className = "msg"; }
+
+/* ---------- Theme & patient selector ---------- */
+if (localStorage.getItem("healora.theme")) document.documentElement.dataset.theme = localStorage.getItem("healora.theme");
+$("#themeBtn").onclick = () => {
+  const n = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = n; localStorage.setItem("healora.theme", n);
+};
+function renderSelect() {
+  const sel = $("#patientSelect");
+  const q = ($("#patientSearch")?.value || "").trim().toLowerCase();
+  const list = [...db.patients].reverse().filter(p => !q || p.id.toLowerCase().includes(q) || p.name.toLowerCase().includes(q) || p.dbId === cur);
+  sel.innerHTML = `<option value="">New patient</option>` + list.map(p =>
+    `<option value="${esc(p.dbId)}">${esc(p.id)} · ${esc(p.name)}${p.status && p.status !== "Active" ? " · " + esc(p.status) : ""}</option>`).join("");
+  sel.value = cur || "";
+}
+$("#patientSelect").onchange = e => {
+  cur = e.target.value || null;
+  draft = { region: "", photos: [], analysis: null };
+  fillRegistration(null);
+  v6SetView("new");
+  goTo(cur ? 1 : 0);
+};
+$("#backupToggle").onclick = () => $("#backupPanel").scrollIntoView({ behavior: "smooth" });
+
+/* ---------- Progress & navigation ---------- */
+function buildProgress() {
+  $("#progress").innerHTML = SLIDES.map((t, i) =>
+    `<button class="dot ${i === slide ? "on" : i < slide ? "done" : ""}" title="${i + 1}. ${t}" aria-label="${t}" data-go="${i}"></button>`).join("");
+  $$("[data-go]").forEach(b => b.onclick = () => goTo(+b.dataset.go));
+}
+function goTo(n) {
+  if (n < 0) n = 0; if (n > 9) n = 9;
+  if (slide === 4 && n !== 4) stopCamera();
+  slide = n;
+  $$(".slide[data-i]").forEach(s => s.classList.toggle("show", +s.dataset.i === n));
+  $("#prevBtn").disabled = n === 0;
+  $("#nextBtn").textContent = n === 9 ? "Done" : "Next";
+  $("#nextBtn").disabled = n === 9;
+  buildProgress();
+  renderSlide(n);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("#prevBtn").onclick = () => goTo(slide - 1);
+$("#nextBtn").onclick = () => goTo(slide + 1);
+$("#skipBtn").onclick = () => goTo(slide + 1);
+$("#finishBtn").onclick = () => {
+  stopCamera();
+  cur = cur; goTo(9);
+  msg($("#pidBanner"), "Session finished. All records are saved in this browser. Export a backup to keep a copy.", "ok");
+};
+
+/* ---------- Slide 1: registration ---------- */
+function fillRegistration(p) {
+  $("#r_name").value = p?.name || ""; $("#r_age").value = p?.age ?? "";
+  $("#r_gender").value = p?.gender || ""; $("#r_phone").value = p?.phone || "";
+  $("#r_address").value = p?.address || ""; $("#r_emergency").value = p?.emergency || "";
+  $("#r_source").value = p?.source || ""; $("#r_referral").value = p?.referral || "";
+  $("#r_occupation").value = p?.occupation || ""; $("#r_blood").value = p?.bloodGroup || "";
+  $("#r_regdate").value = p?.registrationDate || todayStr();
+  $("#s0Form").classList.toggle("hidden", !!p);
+  $("#s0Success").classList.toggle("hidden", !p);
+  $("#s0Title").textContent = p ? "Registered patient" : "Patient registration";
+  if (p) $("#s0Pid").textContent = p.id;
+}
+$("#saveReg").onclick = () => {
+  const name = $("#r_name").value.trim(), age = $("#r_age").value.trim(), phone = $("#r_phone").value.trim();
+  const m = $("#s0Msg");
+  if (!name || !age || !phone) return msg(m, "Please complete full name, age and phone number.", "err");
+  const a = Number(age);
+  if (!Number.isInteger(a) || a < 0 || a > 120) return msg(m, "Age must be a whole number from 0 to 120.", "err");
+  const dup = db.patients.find(p => p.name.toLowerCase() === name.toLowerCase() && p.phone.replace(/\D/g, "") === phone.replace(/\D/g, ""));
+  if (dup) return msg(m, `This patient already exists as ${dup.id}. No duplicate was created.`, "err");
+  const rec = {
+    dbId: uid(), id: nextId(), name, age: a, gender: $("#r_gender").value, phone,
+    address: $("#r_address").value.trim(), emergency: $("#r_emergency").value.trim(),
+    source: $("#r_source").value, referral: $("#r_referral").value.trim(), occupation: $("#r_occupation").value.trim(),
+    bloodGroup: $("#r_blood").value, registrationDate: $("#r_regdate").value || todayStr(),
+    registeredAt: new Date().toISOString(),
+    conditions: [], otherDiseases: "", medications: "", allergies: "", surgeries: "", medNotes: "",
+    woundLocation: "", woundType: "", duration: "", assessments: [], doctorNotes: ""
+  };
+  db.patients.push(rec);
+  addAudit("patient registered", rec.dbId, rec.id + " " + rec.name);
+  if (!persist()) { db.patients.pop(); return msg(m, "Storage is full. Export a backup and remove old photos before adding patients.", "err"); }
+  cur = rec.dbId;
+  clearMsg(m);
+  renderSelect(); fillRegistration(rec); renderFollowForm(); renderAlerts();
+  msg($("#pidBanner"), rec.id === "HL-0001" ? "Welcome to HEALORA. Your first patient record is ready." : `Patient ${rec.id} registered.`, "ok");
+  renderSlide(0); setTimeout(() => goTo(1), 550);
+};
+
+/* ---------- Slides 2–9 renderers ---------- */
+function renderSlide(n) {
+  const p = patient();
+  if (n === 0) { fillRegistration(p); return; }
+  if (!p && n >= 1 && n <= 8 && n !== 4) {
+    if (n === 1) $("#s1Body").innerHTML = needReg();
+    return;
+  }
+  if (n === 1) renderProfile(p);
+  if (n === 2) renderHistory(p);
+  if (n === 3) renderLocation(p);
+  if (n === 4) renderCameraIntro();
+  if (n === 5) renderMeasure(p);
+  if (n === 6) { $("#ai_manual").value = (p?.assessments.slice(-1)[0]?.aiManual) || ""; fillClinical(p?.assessments.slice(-1)[0]); }
+  if (n === 7) { renderTracker(p); const hc=document.getElementById("healChart"); if(hc)hc.innerHTML=""; }
+  if (n === 8) { $("#doc_notes").value = p?.doctorNotes || ""; $("#rev_status").value = p?.reviewStatus || "Pending review"; }
+  if (n === 9) renderReport(p);
+}
+function needReg() { return `<p class="lead">No patient selected. Register a patient on slide 1, or choose one from the list above.</p>`; }
+
+function renderProfile(p) {
+  if (!p) return $("#s1Body").innerHTML = needReg();
+  const last = p.assessments.slice(-1)[0];
+  $("#s1Body").innerHTML = `
+    <div class="stat">
+      <div><span>Patient ID</span><b>${esc(p.id)}</b></div>
+      <div><span>Registered</span><b style="font-size:1rem">${esc(fmt(p.registeredAt))}</b></div>
+      <div><span>Assessments</span><b>${p.assessments.length}</b></div>
+      <div><span>Last wound area</span><b>${last && last.area != null ? last.area.toFixed(2) + " cm²" : "—"}</b></div>
+    </div>
+    <table><tbody>
+      <tr><th>Name</th><td>${esc(p.name)}</td><th>Age</th><td>${esc(p.age)}</td></tr>
+      <tr><th>Gender</th><td>${esc(p.gender || "—")}</td><th>Phone</th><td>${esc(p.phone)}</td></tr>
+      <tr><th>Address</th><td>${esc(p.address || "—")}</td><th>Emergency</th><td>${esc(p.emergency || "—")}</td></tr>
+      <tr><th>Patient source</th><td>${esc(p.source || "—")}</td><th>Referral</th><td>${esc(p.referral || "—")}</td></tr>
+      <tr><th>Blood group</th><td>${esc(p.bloodGroup || "—")}</td><th>Occupation</th><td>${esc(p.occupation || "—")}</td></tr>
+      <tr><th>Main problem</th><td colspan="3">${esc(p.mainComplaint || "Not recorded")}</td></tr>
+      <tr><th>Conditions</th><td colspan="3">${esc(p.conditions.join(", ") || "None recorded")}</td></tr>
+    </tbody></table>
+    <div class="nav"><span></span><button class="btn" type="button" id="profileContinue">Continue to health details</button></div>`;
+  const pc=document.getElementById("profileContinue"); if(pc)pc.onclick=()=>goTo(2);
+}
+
+function renderHistory(p) {
+  if (!p) return;
+  $$("#condChecks input").forEach(c => c.checked = p.conditions.includes(c.value));
+  $("#h_complaint").value = p.mainComplaint || ""; $("#h_symptoms").value = p.symptoms || ""; $("#h_onset").value = p.symptomOnset || "";
+  $("#h_other").value = p.otherDiseases; $("#h_meds").value = p.medications;
+  $("#h_allergy").value = p.allergies; $("#h_surg").value = p.surgeries; $("#h_notes").value = p.medNotes;
+}
+
+function renderLocation(p) {
+  if (!draft.region) draft.region = p?.woundLocation || "";
+  renderBodyMap();
+  $("#regions").innerHTML = REGIONS.map(r =>
+    `<button type="button" class="region ${draft.region === r ? "on" : ""}" data-r="${r}">${r}</button>`).join("");
+  $$("[data-r]").forEach(b => b.onclick = () => { draft.region = b.dataset.r; renderLocation(patient()); });
+  $("#w_type").value = p?.woundType || ""; $("#w_duration").value = p?.duration || ""; $("#w_side").value = p?.woundSide || "";
+}
+
+function renderCameraIntro() {
+  draft.analysis = null;
+  $("#thumbs").innerHTML = draft.photos.map(ph => `<img src="${ph.data}" alt="Wound photo">`).join("");
+}
+
+function aiArea(a) {
+  return a && a.length_cm != null && a.width_cm != null ? +(a.length_cm * a.width_cm).toFixed(2) : null;
+}
+function resultHtml(a) {
+  const v = (x, unit) => x == null ? "Not estimated" : esc(x) + (unit || "");
+  const area = aiArea(a);
+  const flags=(a.warning_signs||[]).length;
+  const concern=flags>=3?"Several visual warning indicators":flags>=1?"Some visual warning indicators":"No AI visual warning indicators listed";
+  const concernPct=Math.min(100,flags*20);
+  return `<div class="severity-wrap"><div class="severity-donut" style="background:conic-gradient(var(--danger) 0 ${concernPct}%,var(--teal) ${concernPct}% 100%)"><b>${flags} flag(s)</b></div><div><b>Visual concern summary</b><p>${esc(concern)}</p><p class="lead" style="margin:6px 0 0">This is only a count of AI-listed visual warning signs. It is not a clinical severity grade or diagnosis. A clinician must review the wound.</p></div></div><table>
+    <tr><th>Wound detected</th><td>${a.wound_detected ? "Yes" : "No"}</td></tr>
+    <tr><th>Image quality</th><td>${esc(a.image_quality || "—")}</td></tr>
+    <tr><th>Length</th><td>${v(a.length_cm, " cm")}</td></tr>
+    <tr><th>Width</th><td>${v(a.width_cm, " cm")}</td></tr>
+    <tr><th>Area</th><td>${area == null ? "Not estimated (no reference object)" : area.toFixed(2) + " cm²"}</td></tr>
+    <tr><th>Depth (measured)</th><td>Not measured from photo. Enter a clinician-measured depth separately.</td></tr>
+    <tr><th>Visual depth appearance (AI estimate)</th><td>${esc(a.depth_appearance || "cannot assess")} · confidence: ${esc(a.depth_appearance_confidence || "low")}</td></tr>
+    <tr><th>Tissue appearance</th><td>${esc(a.tissue_category || "—")}</td></tr>
+    <tr><th>Measurement confidence</th><td>${esc(a.measurement_confidence || "—")}</td></tr>
+    <tr><th>Warning signs</th><td>${esc((a.warning_signs || []).join(", ") || "None identified")}</td></tr>
+    <tr><th>Observations</th><td>${esc(a.observations || "—")}</td></tr>
+    <tr><th>Limitations</th><td>${esc(a.limitations || "—")}</td></tr>
+  </table>
+  <p class="lead" style="margin-top:10px">AI output is decision support only. A qualified doctor must review it before it is relied on.</p>`;
+}
+function renderMeasure() {
+  $("#aiResult").innerHTML = draft.analysis
+    ? resultHtml(draft.analysis)
+    : `<p class="lead">No analysis yet. Capture or upload photos on slide 5, then press “Analyze photos”.</p>`;
+}
+$("#analyzeBtn").onclick = runAnalysis;
+// Shrinks wound photos before sending them to the Vercel API.
+function shrinkDataUrl(dataUrl, maxSide = 1280, quality = 0.82) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL("image/jpeg", quality));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+async function runAnalysis() {
+  const m = $('[data-msg="assessment"]');
+  const p = patient();
+  if (!p) return msg(m, "Save the registration on slide 1 first.", "err");
+  if (!draft.photos.length) return msg(m, "Capture or upload photos on slide 5 first.", "err");
+  const btn = $("#analyzeBtn");
+  btn.disabled = true;
+  msg(m, "Preparing photos and sending them securely to Google Gemini AI…", "info");
+  try {
+    const last = p.assessments.slice(-1)[0];
+    const images = await Promise.all(draft.photos.slice(0, 4).map(x => shrinkDataUrl(x.data)));
+    const res = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        images,
+        reference: $("#refSel").value,
+        region: p.woundLocation,
+        previousArea: last ? last.area : null
+      })
+    });
+    // Read as text first so a non-JSON reply (HTML 404/502/413 page) gives a real reason.
+    const raw = await res.text();
+    let data = null;
+    try { data = JSON.parse(raw); } catch { data = null; }
+    if (!data) {
+      const hint = res.status === 404 ? "the Vercel analysis API was not found. Confirm that api/analyze.js is deployed at the project root."
+        : res.status === 413 ? "the photos are too large even after resizing. Try fewer photos."
+        : res.status === 502 || res.status === 504 ? "the server timed out or failed. Try again."
+        : `the server replied with HTTP ${res.status}.`;
+      throw new Error(hint);
+    }
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    draft.analysis = data;
+    clearMsg(m);
+    renderMeasure();
+  } catch (err) {
+    draft.analysis = null;
+    renderMeasure();
+    msg(m, "AI analysis is not available: " + err.message, "err");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ---------- Saving slides ---------- *//* ---------- Saving slides ---------- */
+function requirePatient(key) {
+  const p = patient();
+  if (!p) { msg($(`[data-msg="${key}"]`), "Save the registration on slide 1 first.", "err"); return null; }
+  return p;
+}
+function commit(p, key, okText) {
+  if (!persist()) return msg($(`[data-msg="${key}"]`), "Storage is full. Export a backup and remove old photos.", "err");
+  msg($(`[data-msg="${key}"]`), okText, "ok");
+  setTimeout(() => { if (slide < 9) goTo(slide + 1); }, 500);
+}
+$$("[data-save]").forEach(b => b.addEventListener("click", () => {
+  const key = b.dataset.save; const p = requirePatient(key); if (!p) return;
+
+  if (key === "history") {
+    if (!$("#h_complaint").value.trim()) return msg($(`[data-msg="${key}"]`), "Enter the patient's main problem / reason for visit.", "err");
+    p.mainComplaint = $("#h_complaint").value.trim(); p.symptoms = $("#h_symptoms").value.trim(); p.symptomOnset = $("#h_onset").value.trim();
+    p.conditions = $$("#condChecks input:checked").map(c => c.value);
+    p.otherDiseases = $("#h_other").value.trim(); p.medications = $("#h_meds").value.trim();
+    p.allergies = $("#h_allergy").value.trim(); p.surgeries = $("#h_surg").value.trim();
+    p.medNotes = $("#h_notes").value.trim();
+    return commit(p, key, "Medical history saved.");
+  }
+  if (key === "location") {
+    if (!draft.region) return msg($(`[data-msg="${key}"]`), "Select a body region.", "err");
+    p.woundSide = $("#w_side")?.value || ""; p.woundLocation = draft.region; p.woundType = $("#w_type").value.trim(); p.duration = $("#w_duration").value.trim();
+    return commit(p, key, "Wound location saved.");
+  }
+  if (key === "camera") {
+    stopCamera();
+    if (!draft.photos.length) { goTo(5); return; }
+    return commit(p, key, draft.photos.length + " photo(s) ready for the assessment.");
+  }
+  if (key === "assessment") {
+    const a = draft.analysis;
+    if (!a) return msg($(`[data-msg="${key}"]`), "Analyze the photos first.", "err");
+    const rec = {
+      id: "A" + (p.assessments.length + 1), at: new Date().toISOString(),
+      region: p.woundLocation, length: a.length_cm, width: a.width_cm, depth: null,
+      area: aiArea(a), tissue: a.tissue_category || "", warnings: a.warning_signs || [],
+      observations: a.observations || "", confidence: a.measurement_confidence || "",
+      limitations: a.limitations || "", photos: draft.photos.slice(),
+      aiGenerated: true, clinicianReviewed: false, aiManual: ""
+    };
+    p.assessments.push(rec);              // append only; earlier assessments are kept
+    draft.photos = []; draft.analysis = null;
+    return commit(p, key, "Assessment " + rec.id + " saved as a new record.");
+  }
+  if (key === "ai") {
+    const last = p.assessments.slice(-1)[0];
+    if (!last) return msg($(`[data-msg="${key}"]`), "Save a wound assessment on slide 6 first.", "err");
+    last.aiManual = $("#ai_manual").value.trim();
+    applyClinical(last);
+    return commit(p, key, "Manual assessment saved.");
+  }
+  if (key === "doctor") {
+    p.doctorNotes = $("#doc_notes").value.trim();
+    saveReview(p);
+    return commit(p, key, "Doctor notes saved.");
+  }
+}));
+
+/* ---------- Slide 8 tracker ---------- */
+function renderTracker(p) {
+  const el = $("#s7Body");
+  if (!p) return el.innerHTML = needReg();
+  if (!p.assessments.length) return el.innerHTML = `<p class="lead">No assessments yet. Save one on slide 6.</p>`;
+  let prev = null;
+  const rows = p.assessments.map(a => {
+    let change = "—";
+    if (prev != null && a.area != null && prev > 0) change = (((prev - a.area) / prev) * 100).toFixed(1) + "%";
+    prev = a.area;
+    return `<tr><td>${esc(a.id)}</td><td>${esc(fmt(a.at))}</td><td>${a.area == null ? "—" : a.area.toFixed(2)}</td><td>${change}</td><td>${a.photos.length}</td><td>${esc(a.observations || "—")}</td></tr>`;
+  }).join("");
+  const latest=p.assessments[p.assessments.length-1];
+  const warningCount=(latest.warnings||[]).length;
+  const concern=warningCount>=3?"Several visual warning indicators":warningCount>=1?"Some visual warning indicators":"No AI warning indicators listed";
+  const pct=Math.min(100,warningCount*20);
+  const measured=p.assessments.filter(x=>x.area!=null && Number.isFinite(x.area));
+  let recoveryNote="Not enough repeat measurements to estimate a healing trend yet.";
+  if(measured.length>=3){
+    const first=measured[0],lastM=measured[measured.length-1],days=(new Date(lastM.at)-new Date(first.at))/86400000;
+    const reduction=first.area>0?(first.area-lastM.area)/first.area:0;
+    if(days>0 && reduction>0.05) recoveryNote="Recent recorded area is decreasing. The app cannot safely convert this into a reliable number of days to healing; continue scheduled clinical reassessment.";
+    else if(reduction< -0.05) recoveryNote="Recorded area has increased across the available measurements. Arrange clinician review; no healing-time estimate is provided.";
+    else recoveryNote="Recent recorded area is not clearly decreasing. No healing-time estimate is provided.";
+  }
+  el.innerHTML = `<div class="severity-wrap"><div class="severity-donut" style="background:conic-gradient(var(--teal) 0 ${100-pct}%,var(--danger) ${100-pct}% 100%)"><b>${warningCount} flag(s)</b></div><div><b>AI visual concern indicators</b><p>${esc(concern)}</p><p class="lead" style="margin:6px 0 0">This is a count of AI-listed visual warning signs, not a medical severity score or diagnosis. A clinician must assess the wound.</p></div></div><div class="tablewrap" style="overflow-x:auto"><table><thead><tr><th>#</th><th>Date</th><th>Area (cm²)</th><th>Reduction vs previous</th><th>Photos</th><th>Observations</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="lead" style="margin-top:12px">Area reduction alone does not prove healing. Clinical review is required.</p><div class="panel" style="margin-top:12px"><b>Healing outlook</b><p>${esc(recoveryNote)}</p><small class="muted">HEALORA will not promise a recovery date from photos. Healing time depends on cause, circulation, infection, pressure, diabetes control and treatment.</small></div>`;
+}
+
+/* ---------- Slide 10 report ---------- */
+function renderReport(p) {
+  if (!p) return $("#s9Body").innerHTML = needReg();
+  const rows = p.assessments.map(a => `<tr><td>${esc(a.id)}</td><td>${esc(fmt(a.at))}</td><td>${esc(a.region)}</td><td>${a.area == null ? "—" : a.area.toFixed(2)}</td><td>${esc(a.observations || "—")}</td></tr>`).join("");
+  $("#s9Body").innerHTML = `<div class="report">
+    <h3>HEALORA · Patient report</h3>
+    <p><b>${esc(p.id)}</b> · ${esc(p.name)}, ${esc(p.age)} · ${esc(p.phone)}</p>
+    <p><small>Registered ${esc(fmt(p.registeredAt))}</small></p>
+    <p><b>Reason for visit:</b> ${esc(p.mainComplaint || "Not recorded")} · <b>Symptoms:</b> ${esc(p.symptoms || "—")}</p>
+    <p><b>Patient source:</b> ${esc(p.source || "—")} · <b>Referral:</b> ${esc(p.referral || "—")} · <b>Blood group:</b> ${esc(p.bloodGroup || "—")}</p>
+    <p><b>Conditions:</b> ${esc(p.conditions.join(", ") || "None recorded")}</p>
+    <p><b>Medications:</b> ${esc(p.medications || "—")} · <b>Allergies:</b> ${esc(p.allergies || "—")}</p>
+    <p><b>Wound:</b> ${esc(p.woundLocation || "—")} · ${esc(p.woundType || "—")} · ${esc(p.duration || "—")}</p>
+    <table style="width:100%;color:#0b2233;border-collapse:collapse;font-size:.85rem" border="1" cellpadding="6">
+      <thead><tr><th>#</th><th>Date</th><th>Region</th><th>Area (cm²)</th><th>Observations</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="5">No assessments recorded.</td></tr>`}</tbody></table>
+    <p style="margin-top:14px"><b>Doctor notes:</b> ${esc(p.doctorNotes || "—")}</p>
+    <p style="margin-top:24px">Clinician signature: ______________________</p>
+    <p><small>Decision support only. A qualified doctor must review this report.</small></p></div>`;
+}
+
+/* ---------- Camera ---------- */
+const video = $("#video"), canvas = $("#canvas");
+function camMsg(text, type) { msg($("#camMsg"), text, type); }
+function setCamUI(live) {
+  $("#camStart").disabled = live; $("#camStop").disabled = !live;
+  $("#camCapture").disabled = !live; $("#camSwitch").disabled = !live;
+  $("#camDevice").disabled = !live;
+  $("#camIdle").classList.toggle("hidden", live);
+  $("#frame").classList.toggle("hidden", !live);
+}
+async function startCamera() {
+  clearMsg($("#camMsg"));
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return camMsg("This browser does not support camera access. Use the gallery upload instead.", "err");
+  if (!window.isSecureContext) return camMsg("Camera access requires a secure (HTTPS) connection.", "err");
+  stopCamera();
+  const video_c = deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: facing } };
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: video_c, audio: false });
+    video.srcObject = stream; await video.play();
+    $("#still").classList.add("hidden"); video.classList.remove("hidden");
+    setCamUI(true);
+    await loadDevices();
+    camMsg("Camera is live. Position the wound inside the frame, then capture.", "info");
+  } catch (e) {
+    const map = {
+      NotAllowedError: "Camera permission was denied. Allow camera access in your browser settings and try again.",
+      SecurityError: "The browser blocked camera access. Open HEALORA over HTTPS.",
+      NotFoundError: "No camera was found on this device.",
+      OverconstrainedError: "The selected camera is not available. Try another camera.",
+      NotReadableError: "The camera is in use by another app. Close it and try again."
+    };
+    camMsg(map[e.name] || "Could not start the camera: " + e.message, "err");
+    setCamUI(false);
+  }
+}
+function stopCamera() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null; video.srcObject = null;
+  if (pendingShot) { pendingShot = null; }
+  $("#reviewCtl").classList.add("hidden");
+  $("#liveCtl").classList.remove("hidden");
+  $("#still").classList.add("hidden"); video.classList.remove("hidden");
+  setCamUI(false);
+}
+async function loadDevices() {
+  try {
+    const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+    const sel = $("#camDevice");
+    sel.innerHTML = cams.map((c, i) => `<option value="${esc(c.deviceId)}">${esc(c.label || "Camera " + (i + 1))}</option>`).join("");
+    const active = stream && stream.getVideoTracks()[0].getSettings().deviceId;
+    if (active) sel.value = active;
+    sel.disabled = cams.length < 2;
+  } catch (e) { /* device list is optional */ }
+}
+$("#camStart").onclick = () => { deviceId = ""; startCamera(); };
+$("#camStop").onclick = () => stopCamera();
+$("#camSwitch").onclick = () => { facing = facing === "environment" ? "user" : "environment"; deviceId = ""; startCamera(); };
+$("#camDevice").onchange = e => { deviceId = e.target.value; startCamera(); };
+
+function captureFrame() {
+  const vw = video.videoWidth, vh = video.videoHeight;
+  if (!vw || !vh) return null;
+  const scale = Math.min(1, 1280 / vw);
+  canvas.width = Math.round(vw * scale); canvas.height = Math.round(vh * scale);
+  canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.85);
+}
+$("#camCapture").onclick = () => {
+  const data = captureFrame();
+  if (!data) return camMsg("The camera has not produced an image yet. Wait a moment and try again.", "err");
+  pendingShot = data;
+  video.classList.add("hidden");
+  const still = $("#still"); still.src = data; still.classList.remove("hidden");
+  $("#liveCtl").classList.add("hidden"); $("#reviewCtl").classList.remove("hidden");
+  camMsg("Review the photo: keep it or retake.", "info");
+};
+$("#keepPhoto").onclick = () => {
+  if (!pendingShot) return;
+  draft.photos.push({ at: new Date().toISOString(), data: pendingShot });
+  pendingShot = null;
+  $("#reviewCtl").classList.add("hidden"); $("#liveCtl").classList.remove("hidden");
+  $("#still").classList.add("hidden"); video.classList.remove("hidden");
+  renderCameraIntro();
+  camMsg("Photo kept (" + draft.photos.length + " total). Capture another or continue.", "ok");
+};
+$("#retakePhoto").onclick = () => {
+  pendingShot = null;
+  $("#reviewCtl").classList.add("hidden"); $("#liveCtl").classList.remove("hidden");
+  $("#still").classList.add("hidden"); video.classList.remove("hidden");
+  camMsg("Photo discarded. Position the wound and capture again.", "info");
+};
+function downscale(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onerror = rej;
+    r.onload = () => {
+      const img = new Image();
+      img.onerror = rej;
+      img.onload = () => {
+        const s = Math.min(1, 1280 / img.width);
+        canvas.width = Math.round(img.width * s); canvas.height = Math.round(img.height * s);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        res(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+$("#gallery").onchange = async e => {
+  const files = [...e.target.files].filter(f => f.type.startsWith("image/"));
+  for (const f of files) {
+    try { draft.photos.push({ at: new Date().toISOString(), data: await downscale(f) }); }
+    catch (err) { camMsg("One file could not be read: " + f.name, "err"); }
+  }
+  renderCameraIntro();
+  if (files.length) camMsg(files.length + " image(s) added.", "ok");
+  e.target.value = "";
+};
+
+/* ---------- Backup ---------- */
+$("#exportBtn").onclick = () => {
+  const out = $("#backupOut");
+  out.value = JSON.stringify({ app: "HEALORA", exportedAt: new Date().toISOString(), patients: db.patients }, null, 2);
+  out.classList.remove("hidden"); out.select();
+  msg($("#backupMsg"), "Copy the text above into a file named healora-backup.json. Records: " + db.patients.length + ".", "ok");
+};
+$("#importFile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const inc = JSON.parse(await f.text());
+    if (!inc || !Array.isArray(inc.patients)) throw new Error();
+    const ids = new Set(db.patients.map(p => p.id)), dbIds = new Set(db.patients.map(p => p.dbId));
+    let added = 0, skipped = 0;
+    inc.patients.forEach(p => {
+      if (!p || !p.dbId || !p.id || dbIds.has(p.dbId) || ids.has(p.id)) { skipped++; return; }
+      db.patients.push(p); ids.add(p.id); dbIds.add(p.dbId); added++;
+    });
+    persist(); renderSelect();
+    msg($("#backupMsg"), `Import complete: ${added} added, ${skipped} skipped. Existing records were not changed.`, "ok");
+  } catch (err) { msg($("#backupMsg"), "This file is not a valid HEALORA backup.", "err"); }
+  finally { e.target.value = ""; }
+};
+
+/* ---------- Status, follow-up reminders & dashboard ---------- */
+const STATUSES = ["Active", "Under Treatment", "Recovered", "Follow-up Pending"];
+const LOG_KEY = "healora.alertLog.v1";
+const NOTIFIED_KEY = "healora.notified.v1";
+const SNOOZE_MS = 60 * 60 * 1000;
+const KIND_LABEL = { overdue: "Overdue", today: "Due today", tomorrow: "Due tomorrow", upcoming: "Upcoming" };
+let audioCtx = null;
+
+function todayStr() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+function dayDiff(iso) { return Math.round((new Date(iso + "T00:00:00") - new Date(todayStr() + "T00:00:00")) / 86400000); }
+function readJSON(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (e) { return fallback; } }
+function writeJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; } }
+function addLog(text, patientId) { const log = readJSON(LOG_KEY, []); log.unshift({ at: new Date().toISOString(), text, patientId }); writeJSON(LOG_KEY, log.slice(0, 200)); }
+function showAlertMsg(text, type) { msg($("#alertMsg"), text, type); }
+
+function followState(p) {
+  if (!p.followUpDate || p.followUpDone || p.status === "Recovered") return null;
+  const diff = dayDiff(p.followUpDate);
+  const kind = diff < 0 ? "overdue" : diff === 0 ? "today" : diff === 1 ? "tomorrow" : "upcoming";
+  const snoozed = !!p.snoozeUntil && new Date(p.snoozeUntil) > new Date();
+  return { kind, diff, snoozed };
+}
+
+/* Reminders are checked while the app is open (on load, every minute, and when the tab becomes visible).
+   Each reminder fires once per follow-up date; overdue reminders fire once per day. */
+function checkReminders() {
+  const notified = readJSON(NOTIFIED_KEY, {});
+  const fresh = [];
+  db.patients.forEach(p => {
+    const s = followState(p);
+    if (!s || s.snoozed || s.kind === "upcoming") return;
+    const key = `${p.dbId}|${p.followUpDate}|${s.kind}` + (s.kind === "overdue" ? `|${todayStr()}` : "");
+    if (notified[key]) return;
+    notified[key] = true;
+    fresh.push({ p, s });
+  });
+  if (fresh.length) writeJSON(NOTIFIED_KEY, notified);
+  fresh.forEach(({ p, s }) => {
+    const title = `${KIND_LABEL[s.kind]}: ${p.id} · ${p.name}`;
+    addLog(title, p.dbId);
+    showBrowserNotification(title, p);
+  });
+  if (fresh.length) playChime();
+  renderAlerts();
+}
+
+async function showBrowserNotification(title, p) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const body = `${p.id} · ${p.name}`, tag = p.dbId + "-follow";
+  try {
+    const reg = navigator.serviceWorker ? await navigator.serviceWorker.ready : null;
+    if (reg && reg.showNotification) return reg.showNotification("HEALORA · " + title, { body, tag, renotify: true, data: { dbId: p.dbId } });
+    const n = new Notification("HEALORA · " + title, { body, tag });
+    n.onclick = () => { window.focus(); openPatient(p.dbId); n.close(); };
+  } catch (e) { /* the browser refused the notification; in-app alert and log still show it */ }
+}
+
+function unlockAudio() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  } catch (e) { audioCtx = null; }
+}
+function playChime() {
+  unlockAudio();
+  if (!audioCtx || audioCtx.state !== "running") return;
+  const now = audioCtx.currentTime;
+  [[0, 784], [0.35, 1046], [0.7, 784]].forEach(([t, f]) => {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, now + t);
+    g.gain.exponentialRampToValueAtTime(0.3, now + t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + t + 0.3);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(now + t); o.stop(now + t + 0.32);
+  });
+}
+
+function openPatient(dbId) {
+  const p = db.patients.find(x => x.dbId === dbId);
+  if (!p) return;
+  cur = dbId; draft = { region: "", photos: [], analysis: null };
+  renderSelect(); fillRegistration(p); renderFollowForm(); goTo(1);
+}
+
+function snoozePatient(dbId) {
+  const p = db.patients.find(x => x.dbId === dbId); if (!p) return;
+  p.snoozeUntil = new Date(Date.now() + SNOOZE_MS).toISOString();
+  const notified = readJSON(NOTIFIED_KEY, {});
+  Object.keys(notified).forEach(k => { if (k.startsWith(p.dbId + "|")) delete notified[k]; });
+  writeJSON(NOTIFIED_KEY, notified);
+  persist(); addLog(`Snoozed 1 hour: ${p.id} · ${p.name}`, p.dbId);
+  renderAlerts();
+  showAlertMsg(`Reminder for ${p.id} is snoozed until ${fmt(p.snoozeUntil)}.`, "info");
+}
+
+function completeFollowUp(dbId) {
+  const p = db.patients.find(x => x.dbId === dbId); if (!p) return;
+  p.followUpDone = true; p.snoozeUntil = "";
+  if (!persist()) return showAlertMsg("Storage is full. Export a backup first.", "err");
+  addLog(`Follow-up marked completed: ${p.id} · ${p.name}`, p.dbId);
+  renderAlerts();
+  showAlertMsg(`Follow-up for ${p.id} marked completed. Set a new follow-up date on the patient's follow-up form if needed.`, "ok");
+}
+
+function renderDashboard() {
+  const ps = db.patients, cnt = f => ps.filter(f).length;
+  const states = ps.map(p => followState(p));
+  const weekAgo = Date.now() - 7 * 86400000;
+  const recent = ps.reduce((n, p) => n + p.assessments.filter(a => new Date(a.at) >= weekAgo).length, 0);
+  const stats = [
+    ["Registered patients", ps.length],
+    ["Active", cnt(p => (p.status || "Active") === "Active")],
+    ["Under treatment", cnt(p => p.status === "Under Treatment")],
+    ["Follow-up pending", cnt(p => p.status === "Follow-up Pending")],
+    ["Recovered", cnt(p => p.status === "Recovered")],
+    ["Follow-up due today", states.filter(s => s && s.kind === "today").length],
+    ["Overdue", states.filter(s => s && s.kind === "overdue").length],
+    ["Upcoming (next 7 days)", states.filter(s => s && (s.kind === "tomorrow" || (s.kind === "upcoming" && s.diff <= 7))).length],
+    ["Assessments (last 7 days)", recent]
+  ];
+  $("#dashStats").innerHTML = stats.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
+}
+
+function renderAlerts() {
+  renderDashboard();
+  if (typeof renderRemindersAll === 'function') renderRemindersAll();
+  if (typeof renderReviewStats === 'function') renderReviewStats();
+  if (typeof renderArchive === 'function') renderArchive();
+  if (typeof updateLogBadge === 'function') updateLogBadge();
+  const rows = db.patients.map(p => ({ p, s: followState(p) })).filter(x => x.s).sort((a, b) => a.s.diff - b.s.diff);
+  $("#alertList").innerHTML = rows.length ? `<table><tbody>${rows.map(({ p, s }) => `
+    <tr>
+      <td><span class="badge ${s.kind}">${KIND_LABEL[s.kind]}</span></td>
+      <td><b>${esc(p.id)}</b> · ${esc(p.name)}<br><small class="muted">Follow-up ${esc(p.followUpDate)}${s.snoozed ? " · snoozed" : ""}</small></td>
+      <td><div class="acts">
+        <button class="btn ghost small" type="button" data-open="${esc(p.dbId)}">Open</button>
+        <button class="btn ghost small" type="button" data-snooze="${esc(p.dbId)}">Snooze 1 h</button>
+        <button class="btn small" type="button" data-done="${esc(p.dbId)}">Mark completed</button>
+      </div></td>
+    </tr>`).join("")}</tbody></table>`
+    : `<p class="lead">No follow-ups are due or overdue.</p>`;
+}
+
+function renderLog() {
+  const log = readJSON(LOG_KEY, []);
+  $("#logBox").innerHTML = log.length
+    ? `<table><tbody>${log.slice(0, 50).map(l => `<tr><td>${esc(fmt(l.at))}</td><td>${esc(l.text)}</td></tr>`).join("")}</tbody></table>`
+    : `<p class="lead">No notifications yet.</p>`;
+}
+
+function renderFollowForm() {
+  const p = patient();
+  if (!p) { $("#followForm").innerHTML = `<p class="lead">Select or register a patient to set status and follow-up.</p>`; return; }
+  $("#followForm").innerHTML = `
+    <div class="row">
+      <label>Patient status<select id="f_status">${STATUSES.map(s => `<option value="${s}" ${(p.status || "Active") === s ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+      <label>Next follow-up date<input id="f_date" type="date" value="${esc(p.followUpDate || "")}"></label>
+    </div>
+    <div class="nav" style="margin-top:12px"><span class="muted" style="font-size:.85rem">Changing the date re-arms the reminders for this patient.</span><button class="btn ghost" id="f_edit" type="button">Edit details</button><button class="btn" id="f_save" type="button">Save follow-up</button></div>
+    <div class="msg" id="f_msg"></div>`;
+  $("#f_save").onclick = saveFollowForm;
+}
+
+function saveFollowForm() {
+  const p = patient(), m = $("#f_msg");
+  if (!p) return;
+  const status = $("#f_status").value, date = $("#f_date").value;
+  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return msg(m, "Enter a valid date.", "err");
+  const dateChanged = date !== (p.followUpDate || "");
+  const prev = { status: p.status, followUpDate: p.followUpDate, followUpDone: p.followUpDone, snoozeUntil: p.snoozeUntil };
+  p.status = status;
+  if (dateChanged) { p.followUpDate = date; p.followUpDone = false; p.snoozeUntil = ""; }
+  if (!persist()) { Object.assign(p, prev); return msg(m, "Storage is full. Export a backup first.", "err"); }
+  addLog(`Saved: status ${status}${date ? `, follow-up ${date}` : ""} · ${p.id} · ${p.name}`, p.dbId);
+  renderSelect(); renderAlerts();
+  msg(m, "Saved.", "ok");
+}
+
+async function enableNotifications() {
+  unlockAudio();
+  if (!("Notification" in window)) return showAlertMsg("This browser does not support notifications. In-app alerts and sound still work.", "err");
+  const r = await Notification.requestPermission();
+  updateNotifBtn();
+  showAlertMsg(r === "granted"
+    ? "Notifications enabled. Reminders show while HEALORA is open or installed. A closed browser or phone may not show them."
+    : "Notifications were not allowed. In-app alerts and sound still work.", r === "granted" ? "ok" : "info");
+}
+function updateNotifBtn() {
+  const b = $("#notifBtn");
+  if (!("Notification" in window)) { b.disabled = true; b.textContent = "Notifications unsupported"; return; }
+  const granted = Notification.permission === "granted";
+  b.textContent = granted ? t("notifOn", "Notifications on") : t("enableNotif", "Enable notifications");
+  b.disabled = granted;
+}
+
+function setupFollowUp() {
+  $("#patientSearch").addEventListener("input", renderSelect);
+  $("#patientSelect").addEventListener("change", renderFollowForm);
+  $("#alertList").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.open) openPatient(b.dataset.open);
+    if (b.dataset.snooze) snoozePatient(b.dataset.snooze);
+    if (b.dataset.done) completeFollowUp(b.dataset.done);
+  };
+  $("#notifBtn").onclick = enableNotifications;
+  $("#soundTest").onclick = () => { playChime(); showAlertMsg("Test sound played. If you hear nothing, check the device volume and the silent switch.", "info"); };
+  $("#logToggle").onclick = () => { $("#logBox").classList.toggle("hidden"); renderLog(); };
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "open-patient") openPatient(e.data.dbId); });
+  updateNotifBtn();
+  renderFollowForm();
+  const h = location.hash.match(/patient=([\w-]+)/);
+  if (h) openPatient(h[1]);
+}
+
+/* ---------- V4: multiple reminders, patient edit/archive, audit history ---------- */
+const REM_TYPES = ["Follow-up appointment", "Dressing change", "Medication", "Wound reassessment", "Custom"];
+const REM_LABEL = { today: "Due today", upcoming: "Upcoming", overdue: "Overdue", missed: "Missed", completed: "Completed", snoozed: "Snoozed" };
+const AUDIT_KEY = "healora.audit.v1";
+const DAY_MS = 86400000;
+const EDIT_FIELDS = ["name", "age", "gender", "phone", "address", "emergency", "medications", "allergies", "medNotes"];
+
+function sameDay(a, b) { const x = new Date(a), y = new Date(b); return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate(); }
+function toLocalInput(iso) { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
+function addAudit(action, patientId, detail) { const a = readJSON(AUDIT_KEY, []); a.unshift({ at: new Date().toISOString(), action, patientId: patientId || "", detail: detail || "" }); writeJSON(AUDIT_KEY, a.slice(0, 500)); }
+function recLabel(r) { return r.recurrence === "daily" ? "daily" : r.recurrence === "weekly" ? "weekly" : r.recurrence === "every" ? `every ${r.everyDays} days` : "no"; }
+function showRemMsg(text, type) { msg($("#rem_msg"), text, type); }
+function findRem(rid) {
+  for (const p of db.patients) for (const r of (p.reminders || [])) if (r.id === rid) return { p, r };
+  return null;
+}
+function clearNotified(dbId, rid) {
+  const n = readJSON(NOTIFIED_KEY, {});
+  Object.keys(n).forEach(k => { if (k.startsWith(`rem|${dbId}|${rid}|`)) delete n[k]; });
+  writeJSON(NOTIFIED_KEY, n);
+}
+function nextOccurrence(r, after) {
+  const step = r.recurrence === "daily" ? DAY_MS : r.recurrence === "weekly" ? 7 * DAY_MS : (r.everyDays || 1) * DAY_MS;
+  let t = Date.parse(r.dueAt);
+  while (t <= after) t += step;
+  return new Date(t).toISOString();
+}
+/* State is derived from the stored due time, so it stays correct after a refresh.
+   Times are stored as UTC ISO strings and shown in the device's time zone. */
+function remState(r, now = Date.now()) {
+  if (r.status === "done") return "completed";
+  if (r.status === "cancelled") return null;
+  if (r.status === "missed") return "missed";
+  if (r.snoozeUntil && Date.parse(r.snoozeUntil) > now) return "snoozed";
+  const due = Date.parse(r.dueAt);
+  if (due > now) return sameDay(due, now) ? "today" : "upcoming";
+  return now - due > DAY_MS ? "missed" : "overdue";
+}
+
+/* Runs on load, every minute, and when the tab becomes visible.
+   Each due reminder alerts once; a snooze re-arms it. Missed reminders are recorded in the audit log. */
+function checkScheduled() {
+  const now = Date.now(), notified = readJSON(NOTIFIED_KEY, {});
+  let changed = false, alerted = false;
+  db.patients.forEach(p => (p.reminders || []).forEach(r => {
+    if (r.status !== "pending") return;
+    const st = remState(r, now);
+    if (st === "missed") {
+      changed = true;
+      if (r.recurrence !== "none") r.dueAt = nextOccurrence(r, now); else r.status = "missed";
+      addAudit("reminder missed", p.dbId, `${r.type}: ${r.title} (due ${fmt(r.dueAt)})`);
+      addLog(`Missed: ${r.title} · ${p.id} · ${p.name}`, p.dbId);
+      return;
+    }
+    if (st !== "overdue") return;
+    const key = `rem|${p.dbId}|${r.id}|${r.dueAt}`;
+    if (notified[key]) return;
+    notified[key] = true; changed = true; alerted = true;
+    const title = `${r.type}: ${r.title}`;
+    addLog(`${title} · ${p.id} · ${p.name}`, p.dbId);
+    showBrowserNotification(`${title} · ${p.id} · ${p.name}`, p);
+  }));
+  if (changed) { writeJSON(NOTIFIED_KEY, notified); persist(); }
+  if (alerted) playChime();
+  renderAlerts();
+}
+
+function addReminder() {
+  const p = patient();
+  if (!p) return showRemMsg("Select a patient first.", "err");
+  const type = $("#rem_type").value, title = $("#rem_title").value.trim();
+  const when = $("#rem_when").value, rec = $("#rem_rec").value, every = parseInt($("#rem_every").value, 10);
+  if (!title) return showRemMsg("Enter a short title, for example Change dressing.", "err");
+  const t = new Date(when).getTime();
+  if (!when || !Number.isFinite(t)) return showRemMsg("Choose a date and time.", "err");
+  if (t <= Date.now()) return showRemMsg("Choose a time in the future.", "err");
+  if (rec === "every" && !(every >= 1 && every <= 365)) return showRemMsg("Enter a number of days from 1 to 365.", "err");
+  p.reminders = p.reminders || [];
+  const dueAt = new Date(t).toISOString();
+  if (p.reminders.some(r => r.status === "pending" && r.title === title && r.dueAt === dueAt)) return showRemMsg("This reminder already exists.", "err");
+  const r = { id: uid(), type, title, dueAt, recurrence: rec, everyDays: rec === "every" ? every : null, status: "pending", snoozeUntil: "", doneLog: [], createdAt: new Date().toISOString() };
+  p.reminders.push(r);
+  if (!persist()) { p.reminders.pop(); return showRemMsg("Storage is full. Export a backup first.", "err"); }
+  addAudit("reminder added", p.dbId, `${type}: ${title} at ${fmt(dueAt)}`);
+  $("#rem_title").value = "";
+  showRemMsg(`Reminder saved for ${p.id}.`, "ok");
+  renderAlerts();
+}
+
+function completeReminder(rid) {
+  const f = findRem(rid); if (!f) return;
+  const { p, r } = f;
+  r.doneLog = [...(r.doneLog || []), new Date().toISOString()];
+  r.snoozeUntil = "";
+  if (r.recurrence !== "none") r.dueAt = nextOccurrence(r, Date.now()); else r.status = "done";
+  clearNotified(p.dbId, r.id);
+  persist();
+  addAudit("reminder completed", p.dbId, r.title);
+  addLog(`Completed: ${r.title} · ${p.id} · ${p.name}`, p.dbId);
+  showRemMsg(r.status === "done" ? "Marked completed." : `Completed. Next occurrence: ${fmt(r.dueAt)}.`, "ok");
+  renderAlerts();
+}
+
+function snoozeReminder(rid, minutes) {
+  const f = findRem(rid); if (!f) return;
+  const { p, r } = f;
+  r.snoozeUntil = new Date(Date.now() + minutes * 60000).toISOString();
+  clearNotified(p.dbId, r.id);
+  persist();
+  addAudit("reminder snoozed", p.dbId, `${r.title} for ${minutes} min`);
+  showRemMsg(`${r.title} snoozed until ${fmt(r.snoozeUntil)}.`, "info");
+  renderAlerts();
+}
+
+function rescheduleReminder(rid, value) {
+  const f = findRem(rid); if (!f) return;
+  const t = new Date(value).getTime();
+  if (!value || !Number.isFinite(t) || t <= Date.now()) return showRemMsg("Choose a future time to reschedule.", "err");
+  const { p, r } = f;
+  r.dueAt = new Date(t).toISOString(); r.status = "pending"; r.snoozeUntil = "";
+  clearNotified(p.dbId, r.id);
+  persist();
+  addAudit("reminder rescheduled", p.dbId, `${r.title} to ${fmt(r.dueAt)}`);
+  showRemMsg("Reminder rescheduled.", "ok");
+  renderAlerts();
+}
+
+function cancelReminder(rid) {
+  const f = findRem(rid); if (!f) return;
+  const { p, r } = f;
+  if (!confirm(`Cancel the reminder "${r.title}" for ${p.id} · ${p.name}?`)) return;
+  r.status = "cancelled";
+  persist();
+  addAudit("reminder cancelled", p.dbId, r.title);
+  showRemMsg("Reminder cancelled.", "info");
+  renderAlerts();
+}
+
+function renderRemindersAll() {
+  const now = Date.now(), items = [];
+  db.patients.forEach(p => (p.reminders || []).forEach(r => { const st = remState(r, now); if (st) items.push({ p, r, st }); }));
+  const doneTotal = db.patients.reduce((n, p) => n + (p.reminders || []).reduce((k, r) => k + (r.doneLog || []).length, 0), 0);
+  const c = k => items.filter(x => x.st === k).length;
+  $("#dashStats").insertAdjacentHTML("beforeend", [
+    ["Reminders due today", c("today")], ["Upcoming reminders", c("upcoming")], ["Overdue reminders", c("overdue")],
+    ["Missed reminders", c("missed")], ["Completed (total)", doneTotal]
+  ].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join(""));
+  const f = $("#remFilter").value;
+  const show = items.filter(x => f === "all" || (f === "today" ? (x.st === "today" || x.st === "snoozed") : x.st === f))
+    .sort((a, b) => Date.parse(a.r.dueAt) - Date.parse(b.r.dueAt));
+  $("#remList").innerHTML = show.length ? `<table><tbody>${show.map(({ p, r, st }) => `
+    <tr>
+      <td><span class="badge ${st === "snoozed" ? "today" : st}">${REM_LABEL[st]}</span></td>
+      <td><b>${esc(r.title)}</b><br><small class="muted">${esc(r.type)} · ${esc(p.id)} · ${esc(p.name)}</small><br>
+        <small class="muted">Due ${esc(fmt(r.dueAt))} · repeats: ${esc(recLabel(r))}${st === "snoozed" ? " · snoozed until " + esc(fmt(r.snoozeUntil)) : ""}</small></td>
+      <td><div class="acts">
+        <button class="btn small" type="button" data-act="complete" data-rid="${esc(r.id)}">Complete</button>
+        ${[5, 15, 30, 60].map(m => `<button class="btn ghost small" type="button" data-act="snooze" data-min="${m}" data-rid="${esc(r.id)}">${m < 60 ? m + " min" : "1 h"}</button>`).join("")}
+        <input type="datetime-local" value="${toLocalInput(r.dueAt)}" aria-label="New time" style="width:auto">
+        <button class="btn ghost small" type="button" data-act="resave" data-rid="${esc(r.id)}">Reschedule</button>
+        <button class="btn ghost small" type="button" data-act="cancel" data-rid="${esc(r.id)}">Cancel</button>
+      </div></td>
+    </tr>`).join("")}</tbody></table>` : `<p class="lead">No reminders for this filter.</p>`;
+}
+
+function openEdit() {
+  const p = patient(); if (!p) return;
+  $("#e_name").value = p.name || ""; $("#e_age").value = p.age ?? ""; $("#e_gender").value = p.gender || "";
+  $("#e_phone").value = p.phone || ""; $("#e_address").value = p.address || ""; $("#e_emergency").value = p.emergency || "";
+  $("#e_meds").value = p.medications || ""; $("#e_allergy").value = p.allergies || ""; $("#e_notes").value = p.medNotes || "";
+  clearMsg($("#editMsg"));
+  $("#editBox").classList.remove("hidden");
+  $("#editBox").scrollIntoView({ behavior: "smooth" });
+}
+
+function saveEdit() {
+  const p = patient(), m = $("#editMsg");
+  if (!p) return;
+  const name = $("#e_name").value.trim(), age = $("#e_age").value.trim(), phone = $("#e_phone").value.trim();
+  if (!name || !age || !phone) return msg(m, "Full name, age and phone number are required.", "err");
+  const a = Number(age);
+  if (!Number.isInteger(a) || a < 0 || a > 120) return msg(m, "Age must be a whole number from 0 to 120.", "err");
+  const digits = s => s.replace(/\D/g, "");
+  const dup = db.patients.find(x => x !== p && x.name.toLowerCase() === name.toLowerCase() && digits(x.phone) === digits(phone));
+  if (dup) return msg(m, `Another patient already has this name and phone number (${dup.id}).`, "err");
+  const next = { name, age: a, gender: $("#e_gender").value, phone, address: $("#e_address").value.trim(), emergency: $("#e_emergency").value.trim(),
+    medications: $("#e_meds").value.trim(), allergies: $("#e_allergy").value.trim(), medNotes: $("#e_notes").value.trim() };
+  const changed = EDIT_FIELDS.filter(k => String(p[k] ?? "") !== String(next[k] ?? ""));
+  if (!changed.length) return msg(m, "No changes to save.", "info");
+  const prev = {}; changed.forEach(k => prev[k] = p[k]);
+  Object.assign(p, next);
+  if (!persist()) { Object.assign(p, prev); return msg(m, "Storage is full. Export a backup first.", "err"); }
+  addAudit("patient updated", p.dbId, `${p.id}: ${changed.join(", ")}`);
+  renderSelect(); renderProfile(p); renderAlerts();
+  msg(m, "Changes saved.", "ok");
+  setTimeout(() => $("#editBox").classList.add("hidden"), 800);
+}
+
+function deletePatient() {
+  const p = patient(); if (!p) return;
+  if (!confirm(`Delete ${p.id} · ${p.name}?\n\nThe record leaves the active list and is kept in the archive with an audit entry. It is not erased from this device.`)) return;
+  if (!confirm("Are you sure? Export a backup first if you may need this record later.")) return;
+  const prevPatients = db.patients.slice(), prevArchived = (db.archived || []).slice();
+  db.archived = [...(db.archived || []), { ...p, archivedAt: new Date().toISOString() }];
+  db.patients = db.patients.filter(x => x !== p);
+  if (!persist()) { db.patients = prevPatients; db.archived = prevArchived; return msg($("#editMsg"), "Storage is full. Nothing was deleted.", "err"); }
+  addAudit("patient archived", p.dbId, `${p.id} ${p.name}`);
+  cur = null; draft = { region: "", photos: [], analysis: null };
+  $("#editBox").classList.add("hidden");
+  renderSelect(); fillRegistration(null); renderFollowForm(); renderAlerts();
+  goTo(0);
+  msg($("#pidBanner"), `${p.id} was archived. The record is kept in the archive.`, "info");
+}
+
+function renderAudit() {
+  const a = readJSON(AUDIT_KEY, []);
+  $("#auditBox").innerHTML = a.length
+    ? `<table><tbody>${a.slice(0, 100).map(x => `<tr><td>${esc(fmt(x.at))}</td><td>${esc(x.action)}</td><td>${esc(x.patientId)}</td><td>${esc(x.detail)}</td></tr>`).join("")}</tbody></table>`
+    : `<p class="lead">No audit entries yet.</p>`;
+}
+
+function setupV4() {
+  db.archived = db.archived || [];
+  $("#remAdd").onclick = addReminder;
+  $("#remFilter").onchange = () => renderAlerts();
+  $("#remList").onclick = e => {
+    const b = e.target.closest("button[data-act]"); if (!b) return;
+    const rid = b.dataset.rid;
+    if (b.dataset.act === "complete") completeReminder(rid);
+    if (b.dataset.act === "snooze") snoozeReminder(rid, +b.dataset.min);
+    if (b.dataset.act === "resave") rescheduleReminder(rid, b.closest("tr").querySelector("input[type=datetime-local]").value);
+    if (b.dataset.act === "cancel") cancelReminder(rid);
+  };
+  $("#followForm").addEventListener("click", e => { if (e.target.id === "f_edit") openEdit(); });
+  $("#editSave").onclick = saveEdit;
+  $("#editCancel").onclick = () => $("#editBox").classList.add("hidden");
+  $("#editDelete").onclick = deletePatient;
+  $("#auditToggle").onclick = () => { $("#auditBox").classList.toggle("hidden"); renderAudit(); };
+  // Scheduled notifications are disabled in V7 by request.
+}
+
+/* ---------- V5 (local stage): Tamil/English, body map, clinical fields, doctor review, archive restore, notification read state ---------- */
+const I18N = { ta: {
+  theme: "தீம்", backup: "காப்பு", followAlerts: "பின்தொடர்தல் & எச்சரிக்கைகள்", dashboard: "டாஷ்போர்டு",
+  dueList: "நிலுவை மற்றும் தாமதமான பின்தொடர்தல்கள்", selectedPatient: "தேர்ந்தெடுத்த நோயாளி: நிலை மற்றும் பின்தொடர்தல்",
+  reminders: "நினைவூட்டல்கள்", addReminder: "நினைவூட்டல் சேர்", editPatient: "நோயாளி விவரங்களைத் திருத்து",
+  saveChanges: "மாற்றங்களைச் சேமி", cancel: "ரத்து செய்", deletePatient: "நோயாளியை நீக்கு", auditHistory: "தணிக்கை வரலாறு",
+  archive: "காப்பகப்படுத்திய நோயாளிகள்", testSound: "ஒலி சோதனை", search: "பெயர் அல்லது ID தேடு", alerts: "எச்சரிக்கைகள்",
+  notifHistory: "அறிவிப்பு வரலாறு", enableNotif: "அறிவிப்புகளை இயக்கு", notifOn: "அறிவிப்புகள் இயக்கத்தில்",
+  restore: "மீட்டெடு", markRead: "அனைத்தையும் படித்ததாகக் குறி", reviewStatus: "மருத்துவர் மதிப்பாய்வு நிலை",
+  bodyMap: "உடல் வரைபடம்", front: "முன்", back: "பின்", langBtn: "English"
+}};
+let lang = localStorage.getItem("healora.lang") === "ta" ? "ta" : "en";
+function t(k, fallback) { return (lang === "ta" && I18N.ta[k]) || fallback || k; }
+function applyLang() {
+  document.documentElement.lang = lang;
+  $$("[data-i18n]").forEach(el => {
+    if (!el.dataset.en) el.dataset.en = el.textContent;
+    el.textContent = lang === "ta" && I18N.ta[el.dataset.i18n] ? I18N.ta[el.dataset.i18n] : el.dataset.en;
+  });
+  $("#patientSearch").placeholder = t("search", "Search name or ID");
+  $("#langBtn").textContent = lang === "ta" ? "English" : "தமிழ்";
+  renderAlerts(); renderFollowForm(); renderSelect(); updateNotifBtn(); renderBodyMap();
+}
+
+/* Notification centre: unread = history entries newer than the last "mark all read" time */
+function unreadCount() {
+  const last = Date.parse(localStorage.getItem("healora.logRead") || "0") || 0;
+  return readJSON(LOG_KEY, []).filter(l => Date.parse(l.at) > last).length;
+}
+function updateLogBadge() {
+  const n = unreadCount();
+  $("#logToggle").textContent = `${t("notifHistory", "Notification history")}${n ? ` (${n} new)` : ""}`;
+}
+function markAllRead() { localStorage.setItem("healora.logRead", new Date().toISOString()); renderLog(); updateLogBadge(); }
+const _renderLogV4 = renderLog;
+renderLog = function () {
+  const last = Date.parse(localStorage.getItem("healora.logRead") || "0") || 0;
+  const log = readJSON(LOG_KEY, []);
+  $("#logBox").innerHTML = `<div class="acts" style="margin-bottom:8px"><button class="btn ghost small" id="markRead" type="button">${t("markRead", "Mark all read")}</button></div>` +
+    (log.length ? `<table><tbody>${log.slice(0, 50).map(l => `<tr><td>${Date.parse(l.at) > last ? '<span class="badge tomorrow">New</span>' : ""}</td><td>${esc(fmt(l.at))}</td><td>${esc(l.text)}</td></tr>`).join("")}</tbody></table>`
+      : `<p class="lead">No notifications yet.</p>`);
+};
+
+/* Body map: front and back views; clicking a region sets the wound location for the assessment */
+let bodyView = "front";
+function renderBodyMap() {
+  const el = $("#bodyMap"); if (!el) return;
+  const cls = r => "hit" + (draft.region === r ? " on" : "");
+  const rect = (r, x, y, w, h, rx = 8) => `<rect class="${cls(r)}" data-body="${r}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
+  const oval = (r, cx, cy, rx, ry) => `<ellipse class="${cls(r)}" data-body="${r}" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`;
+  const torso = bodyView === "front" ? rect("Chest", 72, 88, 56, 62) + rect("Abdomen", 74, 152, 52, 50) : rect("Back", 72, 88, 56, 112);
+  el.innerHTML = `<svg class="bodymap" viewBox="0 0 200 400" role="group" aria-label="Body map, ${bodyView} view">
+    <circle class="${cls("Head")}" data-body="Head" cx="100" cy="35" r="24"/>${torso}
+    ${rect("Arms", 40, 92, 22, 128, 10)}${rect("Arms", 138, 92, 22, 128, 10)}
+    ${oval("Hands", 51, 232, 12, 12)}${oval("Hands", 149, 232, 12, 12)}
+    ${rect("Thighs", 74, 204, 24, 78, 10)}${rect("Thighs", 102, 204, 24, 78, 10)}
+    ${rect("Legs", 75, 288, 22, 90, 10)}${rect("Legs", 103, 288, 22, 90, 10)}
+    ${oval("Feet", 86, 390, 14, 8)}${oval("Feet", 114, 390, 14, 8)}</svg>`;
+  $("#bodySel").textContent = draft.region ? `Selected location: ${draft.region}` : "No location selected.";
+  $("#bmFront").classList.toggle("on", bodyView === "front");
+  $("#bmBack").classList.toggle("on", bodyView === "back");
+}
+
+/* Clinical fields on the assessment review slide: manual measurements, tissue, exudate, infection signs */
+function num(sel) { const v = $(sel).value.trim(); if (v === "") return null; const n = Number(v); return Number.isFinite(n) ? n : null; }
+function updateManualArea() {
+  const L = num("#m_len"), W = num("#m_wid");
+  $("#m_area").textContent = L > 0 && W > 0 ? `${(L * W).toFixed(2)} cm²` : "—";
+}
+function fillClinical(a) {
+  const c = a?.clinical || {};
+  const manual = a?.areaSource === "manual";
+  $("#m_len").value = manual ? a.length ?? "" : ""; $("#m_wid").value = manual ? a.width ?? "" : "";
+  $("#m_dep").value = a?.depthManual ?? "";
+  $("#c_tissue").value = c.tissue || "Not assessed"; $("#c_edges").value = c.edges || "Not assessed";
+  $("#c_skin").value = c.skin || "Not assessed"; $("#c_exAmt").value = c.exudateAmount || "Not assessed";
+  $("#c_exType").value = c.exudateType || "Not assessed"; $("#c_odour").value = c.odour || "Not assessed";
+  $("#c_pain").value = c.pain ?? ""; $("#clin_obs").value = c.observations || "";
+  $$('input[name="inf"]').forEach(i => i.checked = (c.signs || []).includes(i.value));
+  updateManualArea();
+}
+function applyClinical(last) {
+  const L = num("#m_len"), W = num("#m_wid");
+  if (L > 0 && W > 0) {
+    if (last.areaSource !== "manual") last.aiArea = last.area;
+    last.length = L; last.width = W; last.area = +(L * W).toFixed(2); last.areaSource = "manual";
+  } else if (last.areaSource === "manual") {
+    last.area = last.aiArea ?? last.area; last.length = null; last.width = null; last.areaSource = "ai";
+  }
+  last.depthManual = num("#m_dep");
+  let pain = num("#c_pain"); if (pain !== null) pain = Math.min(10, Math.max(0, Math.round(pain)));
+  last.clinical = {
+    tissue: $("#c_tissue").value, edges: $("#c_edges").value, skin: $("#c_skin").value,
+    exudateAmount: $("#c_exAmt").value, exudateType: $("#c_exType").value, odour: $("#c_odour").value,
+    pain, signs: [...document.querySelectorAll('input[name="inf"]:checked')].map(i => i.value),
+    observations: $("#clin_obs").value.trim()
+  };
+  addAudit("assessment modified", last && patient()?.dbId, `${last.id} clinical fields`);
+}
+
+/* Doctor review: "Reviewed" is recorded only when doctor notes exist */
+function saveReview(p) {
+  const rs = $("#rev_status").value, hasNotes = (p.doctorNotes || "").length > 0;
+  p.reviewStatus = rs === "Reviewed" && !hasNotes ? "Pending review" : rs;
+  p.reviewedAt = p.reviewStatus === "Reviewed" ? new Date().toISOString() : "";
+  const lastA = p.assessments.slice(-1)[0];
+  if (lastA) lastA.clinicianReviewed = p.reviewStatus === "Reviewed";
+  addAudit("doctor review", p.dbId, p.reviewStatus);
+}
+function renderReviewStats() {
+  const n = db.patients.filter(p => p.assessments.length && p.reviewStatus !== "Reviewed").length;
+  $("#dashStats").insertAdjacentHTML("beforeend", `<div><span>Awaiting doctor review</span><b>${n}</b></div>`);
+}
+
+/* Archive: restore, and permanent deletion only after typing the patient ID */
+function renderArchive() {
+  const arch = db.archived || [];
+  $("#archiveBox").innerHTML = arch.length ? `<table><tbody>${arch.map(p => `<tr>
+      <td><b>${esc(p.id)}</b> · ${esc(p.name)}<br><small class="muted">Archived ${esc(fmt(p.archivedAt))}</small></td>
+      <td><div class="acts"><button class="btn ghost small" type="button" data-restore="${esc(p.dbId)}">${t("restore", "Restore")}</button>
+      <button class="btn danger small" type="button" data-purge="${esc(p.dbId)}">Delete permanently</button></div></td></tr>`).join("")}</tbody></table>`
+    : `<p class="lead">No archived patients.</p>`;
+}
+function restoreArchived(dbId) {
+  const i = (db.archived || []).findIndex(p => p.dbId === dbId); if (i < 0) return;
+  const p = db.archived[i];
+  if (!confirm(`Restore ${p.id} · ${p.name} to the active list?`)) return;
+  const { archivedAt, ...rec } = p;
+  db.archived.splice(i, 1); db.patients.push(rec);
+  if (!persist()) { db.patients.pop(); db.archived.splice(i, 0, p); return showAlertMsg("Storage is full. Nothing was restored.", "err"); }
+  addAudit("patient restored", rec.dbId, `${rec.id} ${rec.name}`);
+  renderSelect(); renderAlerts();
+  showAlertMsg(`${rec.id} was restored.`, "ok");
+}
+function purgeArchived(dbId) {
+  const i = (db.archived || []).findIndex(p => p.dbId === dbId); if (i < 0) return;
+  const p = db.archived[i];
+  const typed = prompt(`Permanent deletion cannot be undone. Type the patient ID ${p.id} to confirm.`);
+  if (typed !== p.id) return showAlertMsg("Deletion cancelled: the ID did not match.", "info");
+  db.archived.splice(i, 1); persist();
+  addAudit("patient permanently deleted", p.dbId, `${p.id} ${p.name}`);
+  renderAlerts();
+  showAlertMsg(`${p.id} was permanently deleted.`, "ok");
+}
+
+function setupV5() {
+  $("#bmFront").onclick = () => { bodyView = "front"; renderBodyMap(); };
+  $("#bmBack").onclick = () => { bodyView = "back"; renderBodyMap(); };
+  $("#bodyMap").onclick = e => {
+    const el = e.target.closest("[data-body]"); if (!el) return;
+    draft.region = el.dataset.body; renderLocation(patient());
+  };
+  $("#m_len").addEventListener("input", updateManualArea);
+  $("#m_wid").addEventListener("input", updateManualArea);
+  $("#archiveBox").onclick = e => {
+    const r = e.target.closest("[data-restore]"), p = e.target.closest("[data-purge]");
+    if (r) restoreArchived(r.dataset.restore);
+    if (p) purgeArchived(p.dataset.purge);
+  };
+  $("#logBox").onclick = e => { if (e.target.closest("#markRead")) markAllRead(); };
+  $("#langBtn").onclick = () => { lang = lang === "ta" ? "en" : "ta"; localStorage.setItem("healora.lang", lang); applyLang(); };
+  applyLang();
+}
+
+/* ---------- V5.1: full backup with validation, clinical report (print), healing chart ---------- */
+function fnv(str) { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, "0"); }
+
+function buildBackup() {
+  const body = { patients: db.patients, archived: db.archived || [], audit: readJSON(AUDIT_KEY, []), notifications: readJSON(LOG_KEY, []) };
+  const counts = { activePatients: body.patients.length, archivedPatients: body.archived.length, auditEntries: body.audit.length, notifications: body.notifications.length,
+    reminders: [...body.patients, ...body.archived].reduce((n, p) => n + (p.reminders || []).length, 0),
+    assessments: [...body.patients, ...body.archived].reduce((n, p) => n + p.assessments.length, 0) };
+  const payload = JSON.stringify(body);
+  return { app: "HEALORA", format: 2, exportedAt: new Date().toISOString(), counts, checksum: fnv(payload), data: body };
+}
+function validateBackup(b) {
+  if (!b || b.app !== "HEALORA") return "This file is not a HEALORA backup.";
+  if (b.format === undefined) { // format 1 (older V3/V4 export): active patients only
+    if (!Array.isArray(b.patients)) return "This backup has no patient list.";
+    b = { format: 1, data: { patients: b.patients, archived: [], audit: [], notifications: [] } };
+  } else {
+    if (b.format !== 2 || !b.data) return "Unsupported backup format.";
+    if (fnv(JSON.stringify(b.data)) !== b.checksum) return "Backup integrity check failed: the file was changed or damaged. Nothing was imported.";
+  }
+  const all = [...b.data.patients, ...b.data.archived];
+  for (const p of all) {
+    if (!p || !p.dbId || !p.id || !p.name || !Array.isArray(p.assessments) || !Array.isArray(p.reminders || [])) return "A patient record in this backup is incomplete. Nothing was imported.";
+  }
+  return { backup: b };
+}
+function importBackup(b) {
+  const have = new Set([...db.patients, ...(db.archived || [])].map(p => p.dbId));
+  const haveIds = new Set([...db.patients, ...(db.archived || [])].map(p => p.id));
+  const report = { added: 0, archived: 0, skipped: [] };
+  const add = (p, target) => {
+    if (have.has(p.dbId)) return report.skipped.push(`${p.id} (same record already here)`);
+    if (haveIds.has(p.id)) return report.skipped.push(`${p.id} ${p.name} (ID already used by a different record)`);
+    target.push(p); have.add(p.dbId); haveIds.add(p.id);
+    target === db.archived ? report.archived++ : report.added++;
+  };
+  db.archived = db.archived || [];
+  b.data.patients.forEach(p => add(p, db.patients));
+  b.data.archived.forEach(p => add(p, db.archived));
+  // Audit and notification history: append only entries that are not already present
+  const audit = readJSON(AUDIT_KEY, []), auditKeys = new Set(audit.map(x => `${x.at}|${x.action}|${x.patientId}`));
+  b.data.audit.forEach(x => { if (!auditKeys.has(`${x.at}|${x.action}|${x.patientId}`)) audit.push(x); });
+  audit.sort((x, y) => Date.parse(y.at) - Date.parse(x.at));
+  const log = readJSON(LOG_KEY, []), logKeys = new Set(log.map(x => `${x.at}|${x.text}`));
+  b.data.notifications.forEach(x => { if (!logKeys.has(`${x.at}|${x.text}`)) log.push(x); });
+  log.sort((x, y) => Date.parse(y.at) - Date.parse(x.at));
+  writeJSON(AUDIT_KEY, audit.slice(0, 2000)); writeJSON(LOG_KEY, log.slice(0, 500));
+  return report;
+}
+
+function setupV51() {
+  // Full export: active, archived, reminders (inside patients), audit history and notifications
+  $("#exportBtn").onclick = () => {
+    const out = $("#backupOut");
+    const b = buildBackup();
+    out.value = JSON.stringify(b, null, 2);
+    out.classList.remove("hidden"); out.select();
+    try {
+      const blob = new Blob([out.value], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = `healora-backup-${todayStr()}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } catch (e) { /* the text area still holds the backup */ }
+    const c = b.counts;
+    msg($("#backupMsg"), `Backup created: ${c.activePatients} active, ${c.archivedPatients} archived patients, ${c.assessments} assessments, ${c.reminders} reminders, ${c.auditEntries} audit entries. This file contains confidential patient information. Store it securely.`, "ok");
+  };
+  // Import: validate, confirm, then add only records not already present
+  $("#importFile").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const parsed = validateBackup(JSON.parse(await f.text()));
+      if (typeof parsed === "string") return msg($("#backupMsg"), parsed, "err");
+      const b = parsed.backup, c = b.counts || {};
+      const summary = b.format === 2 ? `${c.activePatients} active, ${c.archivedPatients} archived patients, ${c.assessments} assessments, ${c.reminders} reminders` : `${b.data.patients.length} patients`;
+      if (!confirm(`Import this backup (${summary})?\n\nRecords already on this device are not changed. Only missing records are added.`)) return msg($("#backupMsg"), "Import cancelled. Nothing was changed.", "info");
+      const before = { patients: db.patients.slice(), archived: (db.archived || []).slice() };
+      const r = importBackup(b);
+      if (!persist()) { db.patients = before.patients; db.archived = before.archived; return msg($("#backupMsg"), "Storage is full. Nothing was imported.", "err"); }
+      addAudit("backup imported", "", `${r.added} active, ${r.archived} archived added; ${r.skipped.length} skipped`);
+      renderSelect(); renderAlerts();
+      const skipped = r.skipped.length ? ` Skipped: ${r.skipped.join("; ")}.` : "";
+      msg($("#backupMsg"), `Import complete: ${r.added} active and ${r.archived} archived patients added.${skipped}`, r.skipped.length ? "info" : "ok");
+    } catch (err) { msg($("#backupMsg"), "This file is not a valid HEALORA backup.", "err"); }
+    finally { e.target.value = ""; }
+  };
+  $("#clinicalReport").onclick = openReport;
+}
+
+/* Healing chart: plots only saved, valid area values; never predicts healing */
+function renderHealChart(p) {
+  const box = $("#healChart"); if (!box) return;
+  const pts = (p?.assessments || []).map((a, i) => ({ i, id: a.id, at: a.at, area: a.area })).filter(x => x.area != null && Number.isFinite(x.area));
+  if (!p) return box.innerHTML = "";
+  if (pts.length < 2) return box.innerHTML = `<p class="lead">${pts.length ? "One measured assessment so far." : "No measured assessments yet."} A chart needs at least two assessments with a valid length and width.</p>`;
+  const W = 600, H = 220, pad = 40;
+  const max = Math.max(...pts.map(x => x.area)) * 1.1 || 1;
+  const x = k => pad + (k / (pts.length - 1)) * (W - pad * 2);
+  const y = v => H - pad - (v / max) * (H - pad * 2);
+  const line = pts.map((q, k) => `${k ? "L" : "M"}${x(k).toFixed(1)},${y(q.area).toFixed(1)}`).join(" ");
+  const first = pts[0].area, last = pts[pts.length - 1].area;
+  const change = first > 0 ? ((first - last) / first * 100) : null;
+  const changeText = change == null ? "—" : change >= 0 ? `${change.toFixed(1)}% smaller than the first measurement` : `${Math.abs(change).toFixed(1)}% larger than the first measurement`;
+  box.innerHTML = `
+    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Wound area over assessments">
+      <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="var(--muted)"/>
+      <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H - pad}" stroke="var(--muted)"/>
+      <path d="${line}" fill="none" stroke="var(--cyan)" stroke-width="2.5"/>
+      ${pts.map((q, k) => `<circle cx="${x(k)}" cy="${y(q.area)}" r="4" fill="var(--teal)"/><text x="${x(k)}" y="${H - pad + 16}" font-size="11" text-anchor="middle" fill="var(--muted)">${esc(q.id)}</text><text x="${x(k)}" y="${y(q.area) - 8}" font-size="11" text-anchor="middle" fill="var(--text)">${q.area.toFixed(2)}</text>`).join("")}
+    </svg>
+    <p class="lead" style="margin-top:8px">Latest area compared with the first measurement: ${changeText} (${first.toFixed(2)} cm² to ${last.toFixed(2)} cm²). Smaller area is not the same as clinical healing. A clinician must confirm healing.</p>`;
+}
+
+/* Clinical report: prints only this patient's saved data */
+function reportRows(p) {
+  return p.assessments.map(a => {
+    const c = a.clinical || {};
+    return `<tr><td>${esc(a.id)}</td><td>${esc(fmt(a.at))}</td><td>${esc(a.region || "—")}${a.woundSide ? " (" + esc(a.woundSide) + ")" : ""}</td>
+      <td>${a.area == null ? "—" : a.area.toFixed(2) + " cm²"}<br><small>${a.areaSource === "manual" ? "Manual measurement" : "Photo estimate, not clinically verified"}</small></td>
+      <td>${a.depthManual != null ? esc(a.depthManual) + " cm (manual)" : "Not recorded"}</td>
+      <td>${esc(c.tissue || "Not assessed")}</td><td>${esc(c.exudateAmount || "Not assessed")} / ${esc(c.exudateType || "Not assessed")}</td>
+      <td>${esc(c.pain ?? "—")}</td><td>${esc((c.signs || []).join(", ") || "None recorded")}</td></tr>
+      ${a.photos && a.photos.length ? `<tr><td colspan="9">${a.photos.slice(0, 2).map(ph => `<img src="${ph.data}" alt="Wound photo ${esc(a.id)}" style="width:150px;height:auto;margin:4px;border:1px solid #999">`).join("")}</td></tr>` : ""}
+      ${a.observations || a.aiManual || a.limitations ? `<tr><td colspan="9"><b>AI observations (decision support, not clinician-confirmed):</b> ${esc(a.observations || "None")}${a.limitations ? `<br><b>Limitations:</b> ${esc(a.limitations)}` : ""}${a.aiManual ? `<br><b>Clinician's manual assessment:</b> ${esc(a.aiManual)}` : ""}</td></tr>` : ""}`;
+  }).join("");
+}
+function openReport() {
+  const p = patient();
+  if (!p) return msg($("#pidBanner"), "Select a patient before creating a report.", "err");
+  const area = $("#printArea");
+  const last = p.assessments.slice(-1)[0];
+  const measuredForOutlook=p.assessments.filter(x=>x.area!=null && Number.isFinite(x.area));
+  const outlook=measuredForOutlook.length<3?"Not enough repeat measurements to describe a reliable trend.":"Review the recorded measurements over time with a clinician. HEALORA does not calculate a healing date.";
+  const lastWarnings=(last?.warnings||[]).length;
+  const concernText=lastWarnings>=3?"Several AI-listed visual warning indicators":lastWarnings>=1?"Some AI-listed visual warning indicators":"No AI visual warning indicators listed";
+  area.innerHTML = `
+    <div class="rep-head"><div><b class="rep-brand">HEALORA</b><br><small>Digital Wound Assessment and Healing Tracker · Clinical report</small></div><div style="text-align:right"><small>Generated ${esc(fmt(new Date().toISOString()))}</small></div></div>
+    <h2>Patient wound assessment report</h2>
+    <table class="rep-t"><tbody>
+      <tr><th>Patient ID</th><td>${esc(p.id)}</td><th>Name</th><td>${esc(p.name)}</td></tr>
+      <tr><th>Age / gender</th><td>${esc(p.age)} / ${esc(p.gender || "—")}</td><th>Phone</th><td>${esc(p.phone)}</td></tr>
+      <tr><th>Registered</th><td>${esc(fmt(p.registeredAt))}</td><th>Status</th><td>${esc(p.status || "Active")}</td></tr>
+      <tr><th>Main problem</th><td colspan="3">${esc(p.mainComplaint || "Not recorded")}</td></tr>
+      <tr><th>Patient source / referral</th><td colspan="3">${esc(p.source || "—")} / ${esc(p.referral || "—")}</td></tr>
+      <tr><th>Medical history</th><td colspan="3">${esc(p.conditions?.join(", ") || "None recorded")}${p.otherDiseases ? "; " + esc(p.otherDiseases) : ""}</td></tr>
+      <tr><th>Allergies</th><td>${esc(p.allergies || "None recorded")}</td><th>Medications</th><td>${esc(p.medications || "None recorded")}</td></tr>
+      <tr><th>Wound type / duration</th><td>${esc(p.woundType || "—")} / ${esc(p.duration || "—")}</td><th>Review status</th><td>${esc(p.reviewStatus || "Pending review")}</td></tr>
+    </tbody></table>
+    <h3>Visual concern summary</h3>
+    <p>${esc(concernText)} (${lastWarnings} flag(s)). This is not a clinical severity grade or diagnosis; clinician review is required.</p>
+    <h3>Assessments (oldest first)</h3>
+    <table class="rep-t"><thead><tr><th>ID</th><th>Date</th><th>Location</th><th>Area</th><th>Depth</th><th>Tissue</th><th>Exudate</th><th>Pain</th><th>Signs</th></tr></thead>
+      <tbody>${p.assessments.length ? reportRows(p) : `<tr><td colspan="9">No assessments recorded.</td></tr>`}</tbody></table>
+    <h3>Healing outlook</h3>
+    <p>${esc(outlook)}</p>
+    <p>Photo comparisons and area changes are supportive records only; they do not confirm healing or predict a recovery date.</p>
+    <h3>Doctor review and notes</h3>
+    <p><b>Review status:</b> ${esc(p.reviewStatus || "Pending review")}${p.reviewedAt ? " (" + esc(fmt(p.reviewedAt)) + ")" : ""}</p>
+    <p>${esc(p.doctorNotes || "No clinician notes recorded.")}</p>
+    <p><b>Follow-up:</b> ${p.followUpDate ? esc(p.followUpDate) : "Not scheduled"}${last ? "" : ""}</p>
+    <div class="rep-sign"><div>Clinician name and signature: ____________________________</div><div>Date: ______________</div></div>
+    <p class="rep-disc"><b>Disclaimer:</b> HEALORA is clinical decision-support software. It does not diagnose infection, predict healing, or prescribe treatment. Photo-based area estimates are not clinically verified measurements. Area reduction is not confirmed healing. All findings require review by a qualified healthcare professional.</p>`;
+  document.body.classList.add("printing");
+  window.addEventListener("afterprint", () => document.body.classList.remove("printing"), { once: true });
+  setTimeout(() => window.print(), 150);
+}
+
+
+/* ---------- V7 menu, voice search, settings and staff display session ---------- */
+(function setupV7(){
+  const menu=document.getElementById("menuToggle");
+  if(menu) menu.addEventListener("click",()=>{
+    const mobile=window.matchMedia("(max-width:760px)").matches;
+    const cls=mobile?"sidebar-open":"sidebar-collapsed";
+    const open=document.body.classList.toggle(cls);
+    menu.setAttribute("aria-expanded",String(open));
+  });
+  document.getElementById("staffLogin")?.addEventListener("click",()=>{
+    const current=localStorage.getItem("healora.staffName")||"";
+    const name=prompt("Enter staff display name (local demo session only):",current);
+    if(name===null)return;
+    if(!name.trim())return alert("Please enter a staff display name.");
+    localStorage.setItem("healora.staffName",name.trim());
+    document.getElementById("staffSessionLabel").innerHTML="Signed in as: "+esc(name.trim())+"<br>Local demo session only";
+  });
+  document.getElementById("staffLogout")?.addEventListener("click",()=>{
+    localStorage.removeItem("healora.staffName");
+    document.getElementById("staffSessionLabel").innerHTML="Staff session: Local demo mode<br>Clinical decision support only.";
+    alert("Local staff display session ended. Patient records remain saved on this device.");
+  });
+  document.getElementById("saveSettings")?.addEventListener("click",()=>{
+    localStorage.setItem("healora.clinicName",document.getElementById("clinicNameSetting").value.trim());
+    localStorage.setItem("healora.staffName",document.getElementById("staffNameSetting").value.trim());
+    localStorage.setItem("healora.lang",document.getElementById("defaultLangSetting").value);
+    document.documentElement.dataset.theme=document.getElementById("appearanceSetting").value;
+    localStorage.setItem("healora.theme",document.documentElement.dataset.theme);
+    lang=document.getElementById("defaultLangSetting").value; applyLang();
+    document.getElementById("staffSessionLabel").innerHTML="Staff: "+esc(document.getElementById("staffNameSetting").value||"Not set")+"<br>Local demo session only";
+    msg(document.getElementById("settingsMsg"),"Settings saved on this device.","ok");
+  });
+  const cn=localStorage.getItem("healora.clinicName")||"";
+  document.getElementById("clinicNameSetting").value=cn;
+  document.getElementById("staffNameSetting").value=localStorage.getItem("healora.staffName")||"";
+  document.getElementById("defaultLangSetting").value=localStorage.getItem("healora.lang")||"en";
+  document.getElementById("appearanceSetting").value=localStorage.getItem("healora.theme")||"dark";
+  const staff=localStorage.getItem("healora.staffName");
+  if(staff)document.getElementById("staffSessionLabel").innerHTML="Staff: "+esc(staff)+"<br>Local demo session only";
+  const voice=document.getElementById("voiceSearch");
+  voice?.addEventListener("click",()=>{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){alert("Voice search is not supported in this browser. Use the search box instead.");return;}
+    const rec=new SR(); rec.lang=lang==="ta"?"ta-IN":"en-IN"; rec.interimResults=false; rec.maxAlternatives=1;
+    voice.textContent="…";
+    rec.onresult=e=>{const q=e.results[0][0].transcript;document.getElementById("patientSearch").value=q;document.getElementById("patientSearch").dispatchEvent(new Event("input"));};
+    rec.onerror=()=>alert("Could not recognise speech. Please try again or type the patient name.");
+    rec.onend=()=>voice.textContent="🎙"; rec.start();
+  });
+})();
+
+/* ---------- V6 persistent dashboard, navigation and photo timeline ---------- */
+let v6View = "dashboard";
+function v6SetView(view) {
+  v6View = view;
+  const dash = document.getElementById("v6Dashboard");
+  const isDash = view === "dashboard" || view === "compare";
+  if (dash) dash.classList.toggle("show", isDash);
+  document.getElementById("settingsPanel")?.classList.toggle("show", view === "settings");
+  document.getElementById("patientsPanel")?.classList.toggle("show", view === "patients");
+  document.getElementById("alertPanel")?.classList.toggle("hidden", view !== "alerts");
+  document.querySelectorAll(".slide").forEach(el => el.classList.toggle("show", false));
+  const prog = document.getElementById("progress");
+  if (prog) prog.style.display = view === "new" ? "flex" : "none";
+  const deck = document.getElementById("deckNav");
+  if (deck) deck.style.display = view === "new" ? "flex" : "none";
+  document.querySelectorAll(".nav").forEach(el => {
+    if (el.closest(".slide")) el.style.display = isDash ? "none" : "";
+  });
+  document.querySelectorAll("[data-v6-nav]").forEach(b => b.classList.toggle("active", b.dataset.v6Nav === view));
+  if (view === "new") { goTo(0); document.querySelectorAll("[data-v6-nav]").forEach(b=>b.classList.toggle("active",b.dataset.v6Nav==="new")); }
+  if (view === "patients") {
+    dash.classList.remove("show");
+    renderAllPatients();
+    document.getElementById("patientsPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
+    document.querySelectorAll("[data-v6-nav]").forEach(b=>b.classList.toggle("active",b.dataset.v6Nav==="patients"));
+  }
+  if (view === "settings") {
+    dash.classList.remove("show");
+    document.getElementById("settingsPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  if (view === "alerts") {
+    dash.classList.remove("show");
+    document.getElementById("alertPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
+    document.querySelectorAll("[data-v6-nav]").forEach(b=>b.classList.toggle("active",b.dataset.v6Nav==="alerts"));
+  }
+  if (isDash) v6RenderDashboard();
+  document.body.classList.remove("sidebar-open");
+  const mt=document.getElementById("menuToggle"); if(mt) mt.setAttribute("aria-expanded","false");
+}
+function v6AssessmentOptions(p) {
+  return (p?.assessments || []).filter(a => Array.isArray(a.photos) && a.photos.length)
+    .map(a => ({id:a.id, at:a.at, photo:a.photos[0]}));
+}
+function v6RenderCompare() {
+  const sel = document.getElementById("v6ComparePatient");
+  const p = db.patients.find(x=>x.dbId===sel.value) || db.patients[0];
+  if (!p) { document.getElementById("v6CompareResult").innerHTML="<p class='lead'>Register a patient and save wound photos to compare progress.</p>"; return; }
+  const opts = v6AssessmentOptions(p);
+  const aSel=document.getElementById("v6CompareA"), bSel=document.getElementById("v6CompareB");
+  const oldA=aSel.value, oldB=bSel.value;
+  const options=opts.map(x=>`<option value="${esc(x.id)}">${esc(x.id)} · ${esc(new Date(x.at).toLocaleDateString())}</option>`).join("");
+  aSel.innerHTML=options; bSel.innerHTML=options;
+  if(opts.some(x=>x.id===oldA))aSel.value=oldA;
+  if(opts.some(x=>x.id===oldB))bSel.value=oldB;
+  if(opts.length>1 && aSel.value===bSel.value)bSel.selectedIndex=opts.length-1;
+  const chosenA=opts.find(x=>x.id===aSel.value), chosenB=opts.find(x=>x.id===bSel.value);
+  if(!chosenA || !chosenB || chosenA.id===chosenB.id) {
+    document.getElementById("v6CompareResult").innerHTML="<p class='lead'>Save at least two wound photo assessments for this patient, then select different dates.</p>"; return;
+  }
+  document.getElementById("v6CompareResult").innerHTML=`
+    <div class="v6-compare">
+      <div class="v6-photo"><b>Earlier · ${esc(chosenA.id)}</b><small>${esc(new Date(chosenA.at).toLocaleString())}</small><img src="${chosenA.photo.data}" alt="Earlier wound assessment photo"></div>
+      <div class="v6-photo"><b>Later · ${esc(chosenB.id)}</b><small>${esc(new Date(chosenB.at).toLocaleString())}</small><img src="${chosenB.photo.data}" alt="Later wound assessment photo"></div>
+    </div>
+    <p class="lead" style="margin-top:10px">Visual comparison only. Photo appearance can change with lighting, angle, distance and dressing. Do not use image appearance alone to diagnose infection or confirm healing.</p>`;
+}
+function v6RenderDashboard() {
+  const active=db.patients.filter(p=>!p.archived).length;
+  const archived=(db.archived||[]).length;
+  const assessments=db.patients.reduce((n,p)=>n+(p.assessments||[]).length,0);
+  const returning=db.patients.filter(p=>(p.assessments||[]).length>1).length;
+  document.getElementById("v6DashStats").innerHTML=[
+    ["Active patients",active],["Archived patients",archived],["Saved assessments",assessments],["Patients with repeat assessments",returning]
+  ].map(x=>`<div class="v6-dash-card"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+  const ps=[...db.patients].slice(-6).reverse();
+  document.getElementById("v6RecentPatients").innerHTML=ps.length?`<table><thead><tr><th>Patient ID</th><th>Name</th><th>Assessments</th><th>Action</th></tr></thead><tbody>${ps.map(p=>`<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>${(p.assessments||[]).length}</td><td><button class="btn ghost small" data-v6-open="${esc(p.dbId)}">Open</button></td></tr>`).join("")}</tbody></table>`:"<p class='lead'>No patient records yet. Start by registering your first patient.</p>";
+  const sel=document.getElementById("v6ComparePatient"), old=sel.value;
+  sel.innerHTML=db.patients.map(p=>`<option value="${esc(p.dbId)}">${esc(p.id)} · ${esc(p.name)}</option>`).join("");
+  if(db.patients.some(p=>p.dbId===old))sel.value=old;
+  v6RenderCompare();
+}
+function renderAllPatients(){
+  const box=document.getElementById("allPatientsTable"); if(!box)return;
+  const q=(document.getElementById("patientSearch").value||"").trim().toLowerCase();
+  const list=[...db.patients].filter(p=>!q||[p.id,p.name,p.phone,p.address].some(v=>String(v||"").toLowerCase().includes(q))).reverse();
+  box.innerHTML=list.length?`<table><thead><tr><th>Patient ID</th><th>Name</th><th>Age</th><th>Phone</th><th>Reason for visit</th><th>Assessments</th><th>Action</th></tr></thead><tbody>${list.map(p=>`<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>${esc(p.age)}</td><td>${esc(p.phone)}</td><td>${esc(p.mainComplaint||"—")}</td><td>${(p.assessments||[]).length}</td><td><button class="btn ghost small" data-open-patient="${esc(p.dbId)}">Open record</button></td></tr>`).join("")}</tbody></table>`:"<p class='lead'>No patient records match this search.</p>";
+}
+document.getElementById("allPatientsTable")?.addEventListener("click",e=>{const b=e.target.closest("[data-open-patient]");if(!b)return;cur=b.dataset.openPatient;renderSelect();v6SetView("new");goTo(1);});
+document.getElementById("patientSearch")?.addEventListener("input",()=>{if(v6View==="patients")renderAllPatients();});
+document.querySelectorAll("[data-v6-nav]").forEach(b=>b.addEventListener("click",()=>v6SetView(b.dataset.v6Nav)));
+document.getElementById("v6NewBtn").onclick=()=>v6SetView("new");
+document.getElementById("v6PatientBtn").onclick=()=>v6SetView("patients");
+
+
+
+document.getElementById("v6ComparePatient").onchange=v6RenderCompare;
+document.getElementById("v6CompareBtn").onclick=v6RenderCompare;
+document.getElementById("v6CompareA").onchange=v6RenderCompare;
+document.getElementById("v6CompareB").onchange=v6RenderCompare;
+document.getElementById("v6RecentPatients").addEventListener("click",e=>{
+  const b=e.target.closest("[data-v6-open]"); if(!b)return;
+  cur=b.dataset.v6Open; renderSelect(); v6SetView("new"); goTo(1);
+});
+const v6OriginalRenderAlerts=renderAlerts;
+renderAlerts=function(){v6OriginalRenderAlerts(); if(v6View==="dashboard"||v6View==="compare")v6RenderDashboard();};
+
+/* ---------- Start ---------- */
+renderSelect();
+goTo(0);
+v6SetView('dashboard');
+setupFollowUp();
+setupV4();
+setupV5();
+setupV51();
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
+<div id="printArea"></div>
+</body>
+</html>
